@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.4.6 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.4.7 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.4.6 (27/11/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.4.6-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.4.7 (29/11/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.4.7-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.4.6</strong> — 27/11/2026 (horário de Brasília). Visitas tranquilizadoras: quando o crime pede A20001 e A20002, cada visita aparece em sua linha, com a situação lida da planilha.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.4.7</strong> — 29/11/2026 (horário de Brasília). Nos cards da tela inicial, o subtítulo pode ocupar até 2 linhas, sem corte no meio da frase.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -402,21 +402,22 @@ rep("""    const situacao=feita?'Realizada ('+c.visita_reds+')':fora?'Fora de Á
     return {id:c.reds+'|'+cod,reds:c.reds,codigo,natureza:c.natureza,data:c.data,bairro:c.bairro,endereco:c.endereco,dias,prazo,vencida,feita,fora,sugeridos,situacao}})}).sort(""")
 rep("""A20001: crime violento com vítima não fatal. U33004/A20002: visita a vítima de violência doméstica (recomendada, fora da meta da P3). Cada crime gera 1 visita.""",
 """A20001: devida conforme a coluna GERA VISITA da aba D_NATUREZAS_CV (crime violento do rol, violência doméstica, lesão corporal e crimes que podem evoluir para crime violento). U33004/A20002: visita a vítima de violência doméstica (fora da meta da P3). Quando o crime pede as duas visitas, cada uma aparece em sua linha, com a situação própria lida da planilha.""")
+# ---------- v4.4.7 (29/11/2026): subtítulos dos cards da home com até 2 linhas (UX A4) ----------
 # cache local separado do oficial
-rep("const CK='pa_v434_dados_'", "const CK='pa_v446t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v446t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v447t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v447t_dados_/")
 
 OUT = D
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.4.6 (27/11/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.4.6-teste", "Painel v4.4.6")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.4.7 (29/11/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.4.7-teste", "Painel v4.4.7")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v446t_dados_", "pa_v446_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.4.6")
+    s = s.replace("pa_v447t_dados_", "pa_v447_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.4.7")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

@@ -1,4 +1,4 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.4.6 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.4.7 oficial)
 
 ## REGRAS DE CONFIABILIDADE (Matheus, 27/11/2026 — valem acima de tudo)
 1. **As planilhas são o backend e a única fonte da verdade.** O painel só lê e exibe. É proibido dado embutido ou cópia no HTML e proibido número calculado fora das tabelas sem rastreio. Todo número do painel vem de uma extração lançada nas planilhas pelas rotinas, com registro no LOG.
@@ -8,7 +8,9 @@
 6. **Crime violento (CV) segue o rol taxativo da DIAO/GDO** (Instrução 8007.2/2023-CG). Conta-se pela aba `D_NATUREZAS_CV`, nunca pela coluna CATEGORIA: `R_CV_CLASSIFICACAO` e a linha `CV_CRIMES` da aba METAS. A sigla `CV` da aba METAS é a meta de visita A20001, outra coisa. A visita A20001 devida segue `D_NATUREZAS_CV.GERA_VISITA`, o CV do rol e a violência doméstica; o realizado é qualquer A20001 do mês. Detalhes em `Rotinas/R2_REGRA_VISITA_A20001.md`.
 5. A padronização para vários destacamentos está em `ARQUITETURA_BI.md`. Não se altera a estrutura das planilhas sem aprovação.
 
-- HTML **v4.4.6 OFICIAL**, publicada em 27/11/2026 às 09h19 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% (142 verificações) no teste (https://painelaguaboa.github.io/teste-v446/) e no oficial. Backup da v4.4.5 em `backup/index_v445_antes_v446.html`.
+- HTML **v4.4.7 OFICIAL**, publicada em 29/11/2026 às 09h20 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% no teste (https://painelaguaboa.github.io/teste-v447/) e no oficial. Backup da v4.4.6 em `backup/index_v446_antes_v447.html`.
+  - Melhoria de uso (análise de UX A4, 26/11): nos cards da tela inicial, o subtítulo pode ocupar até 2 linhas, sem corte no meio da frase (antes o texto era cortado em 1 linha, por exemplo “Atividades previstas par…”). Só front-end; regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v447_` (teste `pa_v447t_`).
+- HTML **v4.4.6** (oficial até 29/11/2026; substituída pela v4.4.7), publicada em 27/11/2026 às 09h19 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% (142 verificações) no teste (https://painelaguaboa.github.io/teste-v446/) e no oficial. Backup da v4.4.5 em `backup/index_v445_antes_v446.html`.
   - Correção de leitura nas Visitas tranquilizadoras: quando a aba CRIMES E VISITAS indica duas visitas para o mesmo crime ("A20002 / U33004 / A20001"), cada código vira uma linha. A situação de cada linha vem do texto da coluna STATUS DA VISITA (ex.: "A20002 registrada; A20001 PENDENTE") e da coluna VISITA JÁ REGISTRADA NO REDS, lidas pelo nome. Antes, o crime aparecia como "Realizada" só porque a A20002 tinha REDS, e o card Crimes da home mostrava 6 visitas pendentes em vez de 9.
   - Texto da tela Visitas atualizado para a regra de 27/11 (A20001 pela coluna GERA VISITA da D_NATUREZAS_CV).
   - `conferir_painel.py` ganhou 2 verificações (Visitas servidor × site: 1 linha por código indicado e situação igual à coluna STATUS DA VISITA).
