@@ -48,3 +48,6 @@ Criada em 27/11/2026 (horário de Brasília), a pedido do Matheus: "Esse dashboa
 - `ferramentas/salvar_csv.py`: converte a leitura do conector em CSV.
 
 Estão no box em `/workspace/painel/v443/ferramentas/` e no Drive em Fonte/ferramentas. O relatório não leva dados pessoais.
+
+## Virada de mês sem a planilha REDS
+Desde 01/12/2026: se a planilha REDS do mês atual ainda não existir (servidor com `reds_reg`/`reds_conf`/`reds_metas` vazios e exportações só com cabeçalho), a conferência **não força números**. Ela registra “planilha REDS do mês atual ainda não disponível”, não exige “conferido até ontem” nem a linha CV_CRIMES, e confere se a faixa do site (`#aviso-reds-ate`) está visível com “REDS de <mês> ainda não disponível”. O portão de 100% neste caso só se cumpre com essa faixa visível e os demais totais zerados batendo entre planilha, servidor e site.

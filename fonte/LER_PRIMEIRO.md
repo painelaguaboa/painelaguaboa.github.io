@@ -1,4 +1,4 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.4.8 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.4.9 oficial)
 
 ## REGRAS DE CONFIABILIDADE (Matheus, 27/11/2026 — valem acima de tudo)
 1. **As planilhas são o backend e a única fonte da verdade.** O painel só lê e exibe. É proibido dado embutido ou cópia no HTML e proibido número calculado fora das tabelas sem rastreio. Todo número do painel vem de uma extração lançada nas planilhas pelas rotinas, com registro no LOG.
@@ -8,9 +8,12 @@
 6. **Crime violento (CV) segue o rol taxativo da DIAO/GDO** (Instrução 8007.2/2023-CG). Conta-se pela aba `D_NATUREZAS_CV`, nunca pela coluna CATEGORIA: `R_CV_CLASSIFICACAO` e a linha `CV_CRIMES` da aba METAS. A sigla `CV` da aba METAS é a meta de visita A20001, outra coisa. A visita A20001 devida segue `D_NATUREZAS_CV.GERA_VISITA`, o CV do rol e a violência doméstica; o realizado é qualquer A20001 do mês. Detalhes em `Rotinas/R2_REGRA_VISITA_A20001.md`.
 5. A padronização para vários destacamentos está em `ARQUITETURA_BI.md`. Não se altera a estrutura das planilhas sem aprovação.
 
-- HTML **v4.4.8 OFICIAL**, publicada em 30/11/2026 às 09h14 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% (154 verificações) no oficial antes, no teste (https://painelaguaboa.github.io/teste-v448/) e no oficial depois. Backup da v4.4.7 em `backup/index_v447_antes_v448.html`.
-  - Melhoria de uso (análise de UX M2, 26/11): no celular, o topo mostra o título curto “Destacamento Água Boa” (o título completo segue no computador), a linha “mês · turnos registrados até” passa para 2 linhas em vez de cortar com reticências, e os títulos dos cards da tela inicial quebram só entre palavras (antes saía “ABASTECIMEN-TO”), com fonte um pouco menor no celular; em telas de até 360 px o ícone fica acima do título. Só front-end (CSS e o texto do título); regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v448_` (teste `pa_v448t_`).
+- HTML **v4.4.9 OFICIAL**, publicada em 01/12/2026 na rotina diária das 9h, depois da conferência automática OK 100% no oficial da v4.4.8 (com a ressalva da planilha REDS de dezembro ainda não existir), no teste local, em https://painelaguaboa.github.io/teste-v449/ e no oficial depois. Backup da v4.4.8 em `backup/index_v448_antes_v449.html`.
+  - Correção de uso na virada do mês: se a planilha REDS do mês ainda não existir, a faixa do topo (`#aviso-reds-ate`) permanece visível com “REDS de dezembro ainda não disponível” (estilo de aviso). Na v4.4.8 essa faixa sumia da tela inicial e o aviso ficava só nas seções internas do REDS. Só front-end; regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v449_` (teste `pa_v449t_`).
+  - `conferir_painel.py`: quando a planilha REDS do mês não existe (servidor e exportações vazios), a conferência registra esse fato com clareza, não exige “conferido até ontem” nem a linha CV_CRIMES, e confere se a faixa mostra “ainda não disponível”. Nenhum número é forçado.
   - Já feitos da lista de UX: A4 (v4.4.7) e M2 (v4.4.8). A1 depende de decisão do Matheus; A2 conflita em parte com a faixa do REDS sempre visível (v4.4.4).
+- HTML **v4.4.8** (oficial até 01/12/2026; substituída pela v4.4.9), publicada em 30/11/2026 às 09h14 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% (154 verificações) no oficial antes, no teste (https://painelaguaboa.github.io/teste-v448/) e no oficial depois. Backup da v4.4.7 em `backup/index_v447_antes_v448.html`.
+  - Melhoria de uso (análise de UX M2, 26/11): no celular, o topo mostra o título curto “Destacamento Água Boa” (o título completo segue no computador), a linha “mês · turnos registrados até” passa para 2 linhas em vez de cortar com reticências, e os títulos dos cards da tela inicial quebram só entre palavras (antes saía “ABASTECIMEN-TO”), com fonte um pouco menor no celular; em telas de até 360 px o ícone fica acima do título. Só front-end (CSS e o texto do título); regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v448_` (teste `pa_v448t_`).
 - HTML **v4.4.7** (oficial até 30/11/2026; substituída pela v4.4.8), publicada em 29/11/2026 às 09h20 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% no teste (https://painelaguaboa.github.io/teste-v447/) e no oficial. Backup da v4.4.6 em `backup/index_v446_antes_v447.html`.
   - Melhoria de uso (análise de UX A4, 26/11): nos cards da tela inicial, o subtítulo pode ocupar até 2 linhas, sem corte no meio da frase (antes o texto era cortado em 1 linha, por exemplo “Atividades previstas par…”). Só front-end; regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v447_` (teste `pa_v447t_`).
 - HTML **v4.4.6** (oficial até 29/11/2026; substituída pela v4.4.7), publicada em 27/11/2026 às 09h19 (horário de Brasília) na rotina diária das 9h, depois da conferência automática OK 100% (142 verificações) no teste (https://painelaguaboa.github.io/teste-v446/) e no oficial. Backup da v4.4.5 em `backup/index_v445_antes_v446.html`.
@@ -84,7 +87,7 @@ Versão oficial (sem faixa de teste, sem dados estáticos de operações diária
 OFICIAL=1 python3 montar.py
 ```
 
-Saída: `oficial/src.html` e `oficial/index.html`. A oficial em produção é a v4.4.4 (https://painelaguaboa.github.io/). As pastas `teste-v436` a `teste-v442` no GitHub permanecem como cópia histórica; a versão de teste desta linha é `teste-v444` (a `teste-v443` fica como histórico).
+Saída: `oficial/src.html` e `oficial/index.html`. A oficial em produção é a v4.4.9 (https://painelaguaboa.github.io/). As pastas `teste-v436` a `teste-v448` no GitHub permanecem como cópia histórica; a versão de teste desta linha é `teste-v449`.
 
 Requisito de build: esbuild 0.25 em `/tmp/esb/node_modules/esbuild` (`npm i --prefix /tmp/esb esbuild@0.25`); com ele o build reproduz byte a byte os arquivos publicados.
 

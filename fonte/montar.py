@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.4.8 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.4.9 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.4.8 (30/11/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.4.8-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.4.9 (01/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.4.9-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.4.8</strong> — 30/11/2026 (horário de Brasília). No celular, o título do topo fica curto (“Destacamento Água Boa”) e os títulos dos cards não se partem no meio da palavra.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.4.9</strong> — 01/12/2026 (horário de Brasília). Se a planilha REDS do mês ainda não existir, a faixa do topo mostra “REDS de dezembro ainda não disponível” (em vez de sumir na tela inicial).</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -426,21 +426,37 @@ rep("\n</style>\n</head>", """
 }
 </style>
 </head>""")
+# ---------- v4.4.9 (01/12/2026): faixa do REDS visível quando a planilha do mês ainda não existe ----------
+# Causa: textoRedsAte() retornava null se PA.redsIndisponivel(), e faixaReds() removia #aviso-reds-ate.
+# O aviso "REDS de <mês> ainda não disponível" ficava só dentro das seções do REDS (escondidas na tela inicial).
+# Agora a faixa do topo aparece com essa mensagem (estilo de aviso, não "em dia" nem "atrasado"). Só front-end.
+rep("if(typeof PA.redsIndisponivel==='function'&&PA.redsIndisponivel())return null;",
+    "if(typeof PA.redsIndisponivel==='function'&&PA.redsIndisponivel())return {ref:'',dias:null,atrasado:false,indisponivel:true,texto:(typeof PA.msgReds==='function'?PA.msgReds():'REDS do mês ainda não disponível')};")
+rep("""  box.classList.toggle('atrasado', !!info.atrasado);box.classList.toggle('em-dia', !info.atrasado);
+  const tx=(info.atrasado?'⚠ ':'✓ ')+info.texto+(info.atrasado?' — conferência atrasada':'');
+  if(box.textContent!==tx) box.textContent=tx;""",
+"""  box.classList.toggle('atrasado', !!info.atrasado);box.classList.toggle('em-dia', !info.atrasado&&!info.indisponivel);box.classList.toggle('indisponivel', !!info.indisponivel);
+  const tx=info.indisponivel?info.texto:((info.atrasado?'⚠ ':'✓ ')+info.texto+(info.atrasado?' — conferência atrasada':''));
+  if(box.textContent!==tx) box.textContent=tx;""")
+rep("/* v4.4.8 — UX M2: títulos sem corte nem quebra no meio da palavra */",
+"""/* v4.4.9 — faixa do REDS quando a planilha do mês ainda não está disponível */
+.aviso-reds-ate.indisponivel{border-color:var(--pmmg-caqui,#8a7d3c);background:#f6f1dc;color:#5c4e12}
+/* v4.4.8 — UX M2: títulos sem corte nem quebra no meio da palavra */""")
 # cache local separado do oficial
-rep("const CK='pa_v434_dados_'", "const CK='pa_v448t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v448t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v449t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v449t_dados_/")
 
 OUT = D
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.4.8 (30/11/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.4.8-teste", "Painel v4.4.8")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.4.9 (01/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.4.9-teste", "Painel v4.4.9")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v448t_dados_", "pa_v448_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.4.8")
+    s = s.replace("pa_v449t_dados_", "pa_v449_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.4.9")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

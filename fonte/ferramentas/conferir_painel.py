@@ -97,7 +97,14 @@ def main():
         R.ok('Conferência', 'última data conferida (planilha x servidor)', max([dbr(col(r, 'DATA CONFERIDA')) for r in P['CONFERENCIA']] or ['']), uc)
     else: R.nc('Conferência', 'planilha x servidor', 'CONFERENCIA.csv ausente')
     ontem = (agora - datetime.timedelta(days=1)).date().isoformat()
-    R.ok('Conferência', 'REDS conferido até ontem (rotina R1 das 8h)', ontem if agora.hour >= 9 else '≥ anteontem', uc if agora.hour >= 9 else ('≥ anteontem' if uc >= (agora - datetime.timedelta(days=2)).date().isoformat() else uc))
+    sem_reds = (not reg and not conf and not metas
+                and P['REGISTROS'] is not None and not P['REGISTROS']
+                and P['CONFERENCIA'] is not None and not P['CONFERENCIA'])
+    if sem_reds:
+        R.ok('Conferência', 'planilha REDS do mês atual', 'ainda não disponível', 'ainda não disponível',
+             'A planilha REDS do mês ainda não existe; nenhum número foi forçado.')
+    else:
+        R.ok('Conferência', 'REDS conferido até ontem (rotina R1 das 8h)', ontem if agora.hour >= 9 else '≥ anteontem', uc if agora.hour >= 9 else ('≥ anteontem' if uc >= (agora - datetime.timedelta(days=2)).date().isoformat() else uc))
     # 3) CARTÃO PROGRAMA x REDS: cobertura até a data conferida (R2)
     cpd = collections.defaultdict(lambda: [0, 0])
     for r in cp:
@@ -167,9 +174,15 @@ def main():
                 R.ok('Visita A20001 (regra 27/11)', 'METAS CV (última linha): META = visitas devidas', str(len(devidas)), str(col(lcv[-1], 'META')).strip())
                 R.ok('Visita A20001 (regra 27/11)', 'METAS CV (última linha): REALIZADO = qualquer A20001 do mês', str(len(a20001)), str(col(lcv[-1], 'REALIZADO')).strip())
         if P['METAS'] is not None:
-            lm = next((r for r in P['METAS'] if r.get('SIGLA', '').strip().upper() == 'CV_CRIMES'), None)
-            if lm is None: R.ok('CV (rol taxativo)', 'linha CV_CRIMES na aba METAS', 'presente', 'ausente')
+            if sem_reds or P['METAS'] is None:
+                if sem_reds:
+                    R.ok('CV (rol taxativo)', 'linha CV_CRIMES na aba METAS', 'não aplicável (planilha do mês ainda não existe)', 'não aplicável (planilha do mês ainda não existe)')
+                lm = None
             else:
+                lm = next((r for r in P['METAS'] if r.get('SIGLA', '').strip().upper() == 'CV_CRIMES'), None)
+            if lm is None and not sem_reds and P['METAS'] is not None:
+                R.ok('CV (rol taxativo)', 'linha CV_CRIMES na aba METAS', 'presente', 'ausente')
+            elif lm is not None:
                 R.ok('CV (rol taxativo)', 'CV de Água Boa: aba METAS (CV_CRIMES) x cálculo pela dimensão', str(len(cvs)), str(col(lm, 'REALIZADO')).strip())
                 ref = sorted(x.strip() for x in str(col(lm, 'REDS CONSIDERADOS') or '').split(',') if x.strip())
                 R.ok('CV (rol taxativo)', 'REDS CV de Água Boa: aba METAS x dimensão', json.dumps(cvs), json.dumps(ref))
@@ -187,6 +200,9 @@ def main():
             f = S['faixa'] or {}
             R.ok('Site', 'faixa REDS visível', True, bool(f.get('visivel')))
             if uc: R.ok('Site', 'faixa REDS mostra a data conferida', uc[8:10] + '/' + uc[5:7], (re.search(r'conferido até (\d\d/\d\d)', f.get('txt', '')) or [None, '—'])[1])
+            elif sem_reds:
+                t = f.get('txt', '') or ''
+                R.ok('Site', 'faixa REDS mostra indisponibilidade do mês', 'ainda não disponível', 'ainda não disponível' if 'ainda não disponível' in t else (t or '—'))
             for c in S['cal']:
                 d = c['data']
                 if d in cpd: R.ok('Calendário (servidor x site)', d, '%d/%d' % (cpd[d][1], cpd[d][0]), '%d/%d' % (c['nf'], c['np']))
