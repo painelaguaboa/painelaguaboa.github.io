@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.4.9 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.0 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.4.9 (01/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.4.9-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.0 (02/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.0-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.4.9</strong> — 01/12/2026 (horário de Brasília). Se a planilha REDS do mês ainda não existir, a faixa do topo mostra “REDS de dezembro ainda não disponível” (em vez de sumir na tela inicial).</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.0</strong> — 02/12/2026 (horário de Brasília). O horário de cada turno (por exemplo SOU 08–18 em dezembro) passa a ser lido da legenda da escala do mês, e não de um valor fixo no código.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -442,21 +442,45 @@ rep("/* v4.4.8 — UX M2: títulos sem corte nem quebra no meio da palavra */",
 """/* v4.4.9 — faixa do REDS quando a planilha do mês ainda não está disponível */
 .aviso-reds-ate.indisponivel{border-color:var(--pmmg-caqui,#8a7d3c);background:#f6f1dc;color:#5c4e12}
 /* v4.4.8 — UX M2: títulos sem corte nem quebra no meio da palavra */""")
+# ---------- v4.5.0 (02/12/2026): horário dos turnos lido da LEGENDA da escala do mês ----------
+# Causa: o painel tinha o horário do SOU fixo no código (13–23, que era o da escala de novembro). A legenda da escala de
+# dezembro define SOU = 08:00h às 18:00h. Com isso, a grade/“Serviço de hoje”, o pré-turno e a divergência
+# “Horário fora da escala” usavam a janela errada. Agora o horário vem da legenda da aba ÁGUA BOA do mês (linhas abaixo de
+# LEGENDA, coluna HORÁRIO), lida pelo código e não pela posição; o valor fixo só vale se a legenda não trouxer horário.
+rep("dash.calc('grade',{inputs:['escala','turnos'],fn:(escala,turnos)=>{",
+"""window.paLegHoras=function(){try{
+  const e=(window.PA&&PA.raw&&PA.raw.escala);const v=Array.isArray(e)?e:((e&&e.values)||[]);
+  const sig=v.length+'|'+String((e&&e.ym)||'')+'|'+JSON.stringify(v.slice(-30));
+  if(window.__paLegSig===sig&&window.__paLeg)return window.__paLeg;
+  const out={};let i0=-1;
+  for(let i=0;i<v.length;i++){if(/^LEGENDA$/i.test(String((v[i]||[])[0]||'').trim())){i0=i;break}}
+  if(i0>=0)for(let i=i0+1;i<v.length;i++){const r=v[i]||[];const c=String(r[0]||'').trim();if(!c)break;
+    const m=String(r[1]||'').match(/(\\d{1,2}):(\\d{2})\\s*h?\\s*(?:às|as|a|-|–)\\s*(\\d{1,2}):(\\d{2})/i);
+    if(!m||m[2]!=='00'||m[4]!=='00')continue;
+    const a=+m[1],b0=+m[3];if(a>23||b0>24)continue;const b=b0<=a?b0+24:b0;
+    out[c.toUpperCase()]={ini:a,fim:b,txt:String(a).padStart(2,'0')+'–'+String(b%24).padStart(2,'0')}}
+  window.__paLegSig=sig;window.__paLeg=out;return out}catch(x){return {}}};
+window.paLegAplicar=function(HOR,FIM){const L=window.paLegHoras();Object.keys(L).forEach(k=>{if(HOR&&(k in HOR))HOR[k]=L[k].txt;if(FIM&&(k in FIM))FIM[k]=L[k].fim})};
+window.paLegEsc=function(c,B){const L=window.paLegHoras()[c];if(L&&B&&(c in B))return [L.ini,L.fim];return B?B[c]:undefined};
+dash.calc('grade',{inputs:['escala','turnos'],fn:(escala,turnos)=>{""")
+rep("'3':'14–20','4*':'20–02','SOU':'13–23'};\n  const corte=", "'3':'14–20','4*':'20–02','SOU':'13–23'};window.paLegAplicar(HOR,null);\n  const corte=")
+rep("'4*':26,'SOU':23};const agoraMs=Date.now();", "'4*':26,'SOU':23};window.paLegAplicar(null,FIM);const agoraMs=Date.now();")
+rep("const h=HORESC[c];if(!h){add(r.data,r.reds,'Militar fora da escala no dia'", "const h=window.paLegEsc(c,HORESC);if(!h){add(r.data,r.reds,'Militar fora da escala no dia'")
 # cache local separado do oficial
-rep("const CK='pa_v434_dados_'", "const CK='pa_v449t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v449t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v450t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v450t_dados_/")
 
 OUT = D
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.4.9 (01/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.4.9-teste", "Painel v4.4.9")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.0 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.0-teste", "Painel v4.5.0")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v449t_dados_", "pa_v449_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.4.9")
+    s = s.replace("pa_v450t_dados_", "pa_v450_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.0")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

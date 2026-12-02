@@ -1,4 +1,4 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.4.9 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.5.0 oficial)
 
 ## REGRAS DE CONFIABILIDADE (Matheus, 27/11/2026 — valem acima de tudo)
 1. **As planilhas são o backend e a única fonte da verdade.** O painel só lê e exibe. É proibido dado embutido ou cópia no HTML e proibido número calculado fora das tabelas sem rastreio. Todo número do painel vem de uma extração lançada nas planilhas pelas rotinas, com registro no LOG.
@@ -8,7 +8,9 @@
 6. **Crime violento (CV) segue o rol taxativo da DIAO/GDO** (Instrução 8007.2/2023-CG). Conta-se pela aba `D_NATUREZAS_CV`, nunca pela coluna CATEGORIA: `R_CV_CLASSIFICACAO` e a linha `CV_CRIMES` da aba METAS. A sigla `CV` da aba METAS é a meta de visita A20001, outra coisa. A visita A20001 devida segue `D_NATUREZAS_CV.GERA_VISITA`, o CV do rol e a violência doméstica; o realizado é qualquer A20001 do mês. Detalhes em `Rotinas/R2_REGRA_VISITA_A20001.md`.
 5. A padronização para vários destacamentos está em `ARQUITETURA_BI.md`. Não se altera a estrutura das planilhas sem aprovação.
 
-- HTML **v4.4.9 OFICIAL**, publicada em 01/12/2026 na rotina diária das 9h, depois da conferência automática OK 100% no oficial da v4.4.8 (com a ressalva da planilha REDS de dezembro ainda não existir), no teste local, em https://painelaguaboa.github.io/teste-v449/ e no oficial depois. Backup da v4.4.8 em `backup/index_v448_antes_v449.html`.
+- HTML **v4.5.0 OFICIAL**, publicada em 02/12/2026 na rotina diária das 9h, depois da conferência automática OK 100% (18 verificações; a planilha REDS de dezembro ainda não existia e a conferência não forçou números) no teste local, em https://painelaguaboa.github.io/teste-v450/ e no oficial depois. Backup da v4.4.9 em `backup/index_v449_antes_v450.html`.
+  - Correção de dado (achada na conferência de 02/12): o horário do SOU estava fixo no código em 13–23 (valor da escala de novembro), mas a legenda da escala de dezembro define SOU = 08:00h às 18:00h. A tela inicial mostrava “SOU 13–23: Sd Eduarda” no dia 02/12, e o pré-turno, a previsão e a divergência “Horário fora da escala” usavam a janela errada. Agora o horário de cada turno é lido da **legenda da aba ÁGUA BOA do mês** (linhas abaixo de LEGENDA, coluna HORÁRIO, pelo código do turno); o valor fixo só vale se a legenda não trouxer horário. Em dezembro mudam só os 6 dias de SOU (02, 05, 06, 08, 10 e 11) na grade; nenhum outro número muda. Funções `paLegHoras`, `paLegAplicar` e `paLegEsc`. Só front-end; servidor sem mudança (`_v` 4.39). Cache `pa_v450_` (teste `pa_v450t_`).
+- HTML **v4.4.9** (oficial até 02/12/2026; substituída pela v4.5.0), publicada em 01/12/2026 na rotina diária das 9h, depois da conferência automática OK 100% no oficial da v4.4.8 (com a ressalva da planilha REDS de dezembro ainda não existir), no teste local, em https://painelaguaboa.github.io/teste-v449/ e no oficial depois. Backup da v4.4.8 em `backup/index_v448_antes_v449.html`.
   - Correção de uso na virada do mês: se a planilha REDS do mês ainda não existir, a faixa do topo (`#aviso-reds-ate`) permanece visível com “REDS de dezembro ainda não disponível” (estilo de aviso). Na v4.4.8 essa faixa sumia da tela inicial e o aviso ficava só nas seções internas do REDS. Só front-end; regras de cálculo e servidor sem mudança (`_v` 4.39). Cache `pa_v449_` (teste `pa_v449t_`).
   - `conferir_painel.py`: quando a planilha REDS do mês não existe (servidor e exportações vazios), a conferência registra esse fato com clareza, não exige “conferido até ontem” nem a linha CV_CRIMES, e confere se a faixa mostra “ainda não disponível”. Nenhum número é forçado.
   - Já feitos da lista de UX: A4 (v4.4.7) e M2 (v4.4.8). A1 depende de decisão do Matheus; A2 conflita em parte com a faixa do REDS sempre visível (v4.4.4).
@@ -87,7 +89,7 @@ Versão oficial (sem faixa de teste, sem dados estáticos de operações diária
 OFICIAL=1 python3 montar.py
 ```
 
-Saída: `oficial/src.html` e `oficial/index.html`. A oficial em produção é a v4.4.9 (https://painelaguaboa.github.io/). As pastas `teste-v436` a `teste-v448` no GitHub permanecem como cópia histórica; a versão de teste desta linha é `teste-v449`.
+Saída: `oficial/src.html` e `oficial/index.html`. A oficial em produção é a v4.5.0 (https://painelaguaboa.github.io/). As pastas `teste-v436` a `teste-v449` no GitHub permanecem como cópia histórica; a versão de teste desta linha é `teste-v450`.
 
 Requisito de build: esbuild 0.25 em `/tmp/esb/node_modules/esbuild` (`npm i --prefix /tmp/esb esbuild@0.25`); com ele o build reproduz byte a byte os arquivos publicados.
 
