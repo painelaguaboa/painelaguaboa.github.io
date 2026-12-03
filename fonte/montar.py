@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.2 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.4 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.2 (02/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.2-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.4 (02/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.4-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -37,7 +37,7 @@ opd = open(os.path.join(D, 'dados', 'opdiarias_2026-11.json'), encoding='utf-8')
 cfg = open(os.path.join(D, 'parts', 'config_head.js'), encoding='utf-8').read()
 # v4.4.5: regra do Matheus (27/11) — planilhas são a única fonte; nenhum dado de teste embutido (PA_OPD_TESTE e PA_REDS_CONF_TESTE removidos)
 rep("<base target=\"_top\">", "<script>\n" + cfg + "\nwindow.PA_GEO=" + geo + ";\n</script>\n<base target=\"_top\">")
-css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read()
+css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read()
 rep("\n</style>\n</head>", "\n" + css + "\n</style>\n</head>")
 
 # ---------- tela inicial reorganizada ----------
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.2</strong> — 02/12/2026 (horário de Brasília). Novo card de Gestão de Reposição de Folga: saldo de horas do mês anterior, acumulado do trimestre, reposição sugerida e botão para solicitar pelo WhatsApp, na Carga horária e na Situação individual.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.4</strong> — 02/12/2026 (horário de Brasília). Saldo de horas em número grande no destaque, na Carga horária e na Situação individual; reposição só no trimestre civil do acúmulo, sem mostrar dias nem datas.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -309,6 +309,7 @@ addon += '\n' + open(os.path.join(D, 'parts', 'addon_v440.js'), encoding='utf-8'
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v442.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v443.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v452.js'), encoding='utf-8').read()
+addon += '\n' + open(os.path.join(D, 'parts', 'addon_v453.js'), encoding='utf-8').read()
 rep("p.textContent='Totais do mapa carga, sem numeração, patrimônio ou carga nominal. Quantidades individuais por militar não são exibidas neste painel, que é de acesso público.';", "p.textContent='Totais do mapa carga. A relação do material e o card Informações de Militares mostram a carga nominal (arma, colete e munição), com patrimônio e número de série. O número da CNH, o CPF, o telefone e o endereço não são exibidos.';")
 rep("<script>\n/* Inicialização (v4.3.1", "<script>\n" + addon + "\n</script>\n<script>\n/* Inicialização (v4.3.1")
 # ---------- v4.4.3 (26/11/2026): correções N1–N7, DSP como serviço, REDS conferido ----------
@@ -490,25 +491,67 @@ rep("const nome=String(r[1]||'').trim();const mat=String(r[0]||'').replace(/[^0-
 rep("  <div class='card mt' id='resumo-militar'>",
 """  <div class='card mt' id='repo-folga'>
     <h2>Gestão de Reposição de Folga</h2>
-    <p class='sub'>Saldo de horas do mês anterior, acumulado do trimestre e reposição de folga sugerida, com botão para solicitar pelo WhatsApp.</p>
+    <p class='sub'>Saldo de horas em destaque, horas trabalhadas no mês (160 h) e acumulado do trimestre (480 h). Se houver direito à reposição, combine com o Sargento Trindade até o fim do trimestre.</p>
     <div data-draw='repo-geral'></div>
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v452t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v452t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v454t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v454t_dados_/")
 
 OUT = D
+
+# ---------- v4.5.3 (02/12/2026): destaque de horas e reposição (pedido do Matheus, 23h10) ----------
+# 1) bloco visível no topo da tela inicial; 2) card pessoal logo após escolher o militar; 3) card geral antes do gráfico.
+DESTAQUE_REPO = (
+"<div class='destaque-repo' id='destaque-repo'>"
+"<p class='destaque-repo-t'>Minhas horas e reposição de folga</p>"
+"<p class='destaque-repo-s'>Saldo de horas em destaque, horas trabalhadas no mês (160 h) e acumulado do trimestre (480 h).</p>"
+"<div class='filtro'><label for='sel-mil-home'>Militar</label><select id='sel-mil-home' aria-label='Militar'></select></div>"
+"<div data-draw='repo-destaque'></div>"
+"<button type='button' class='destaque-repo-btn' onclick=\"PA.abrirRepo()\">Ver detalhes e solicitar reposição</button>"
+"</div>" + "\n"
+)
+rep("<div id='inicio' class='home-padrao'>\n<div class='banner-teste' role='status'>\n",
+    "<div id='inicio' class='home-padrao'>\n" + DESTAQUE_REPO + "<div class='banner-teste' role='status'>\n")
+# card geral da Carga horária vai para antes do gráfico (primeiro card da aba)
+rep(
+"""  <div class='card mt' id='repo-folga'>
+    <h2>Gestão de Reposição de Folga</h2>
+    <p class='sub'>Saldo de horas em destaque, horas trabalhadas no mês (160 h) e acumulado do trimestre (480 h). Se houver direito à reposição, combine com o Sargento Trindade até o fim do trimestre.</p>
+    <div data-draw='repo-geral'></div>
+  </div>
+  <div class='card mt' id='resumo-militar'>""",
+"""  <div class='card mt' id='resumo-militar'>""")
+rep(
+"""<section id='carga' data-pane='carga' hidden>
+  <div class='card' id='projecao'>""",
+"""<section id='carga' data-pane='carga' hidden>
+  <div class='card' id='repo-folga'>
+    <h2>Gestão de Reposição de Folga</h2>
+    <p class='sub'>Saldo de horas em destaque, horas trabalhadas no mês (160 h) e acumulado do trimestre (480 h). Se houver direito à reposição, combine com o Sargento Trindade até o fim do trimestre.</p>
+    <div data-draw='repo-geral'></div>
+  </div>
+  <div class='card mt' id='projecao'>""")
+# card pessoal: imediatamente após o seletor do militar (não no fim da página)
+rep(
+"""    <div class='filtro'><label for='sel-mil'>Militar</label><select id='sel-mil' data-draw='sel-mil' aria-label='Militar'></select></div>
+    <div class='meu' data-draw='meu'></div>
+    <div class='repo-pessoal' data-draw='repo-pessoal'></div>""",
+"""    <div class='filtro'><label for='sel-mil'>Militar</label><select id='sel-mil' data-draw='sel-mil' aria-label='Militar'></select></div>
+    <div class='repo-pessoal' data-draw='repo-pessoal'></div>
+    <div class='meu' data-draw='meu'></div>""")
+
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.2 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.2-teste", "Painel v4.5.2")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.4 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.4-teste", "Painel v4.5.4")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v452t_dados_", "pa_v452_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.2")
+    s = s.replace("pa_v454t_dados_", "pa_v454_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.4")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')
