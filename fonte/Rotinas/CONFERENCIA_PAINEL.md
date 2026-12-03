@@ -19,6 +19,7 @@ Criada em 27/11/2026 (horário de Brasília), a pedido do Matheus: "Esse dashboa
 | CV (rol taxativo) | CV de Água Boa recalculado com REGISTROS × D_NATUREZAS_CV × linha CV_CRIMES da aba METAS (total e lista de REDS); CATEGORIA "crime violento" fora do rol; natureza do rol sem código na dimensão; visita A20001 indicada para crime fora do rol |
 | Visitas (v4.4.6) | aba CRIMES E VISITAS (servidor) × tela Visitas do site: 1 linha por código indicado (A20028, A20001, A20002/U33004) e situação igual à coluna STATUS DA VISITA |
 | Escala (v4.5.1) | militares da grade da escala (servidor × site); nenhuma linha de efetivo, total ou legenda tratada como militar |
+| Reposição de folga (v4.5.2) | saldo do mês anterior: card × página independente `?mes=` e aritmética (horas − limite); projeção, trimestre e previsão de fim do mês; regra da situação; reposição ≤ saldo (160 h/mês e 480 h/trimestre); datas contra a matriz da escala do servidor (turno previsto, antecedência, efetivo mínimo); link do WhatsApp (`https://wa.me/<número>?text=`) e aba pessoal |
 | Site | sem erro de JavaScript, sem cópia de dados embutida, total de REDS, REDS de Água Boa, faixa REDS visível com a data certa |
 
 ## Rotina diária (8h45, depois da R1)

@@ -50,3 +50,14 @@ window.PA_PRE_TURNO=0.5; /* Pré-turno (30 min) por turno escalado */
    A legenda da escala não traz horário nem carga da DSP. Informe aqui as horas por dia de DSP (ex.: 8).
    null = carga diária ainda não definida: a DSP aparece como serviço, mas o previsto soma 0 h (contam só as horas registradas). */
 window.PA_DSP_HORAS_DIA=null;
+/* v4.5.2 — Gestão de Reposição de Folga. Constantes únicas (a regra e os limites ficam aqui, não espalhados no código).
+   WHATSAPP_SGT: número do WhatsApp do Sargento Trindade, só dígitos com DDI 55 e DDD (informado por ele em 02/12/2026).
+   Se ficar vazio, o botão fica desabilitado com a indicação “número em configuração”. */
+window.WHATSAPP_SGT='5538998010515';
+window.PA_REP_LIMITE_ACUMULO=10;   /* acima disso (h) a reposição é recomendada */
+window.PA_REP_LIMITE_MES=160;      /* obrigação mensal (h) — art. 15, §5º, Lei 5.301/69 */
+window.PA_REP_LIMITE_TRI=480;      /* obrigação trimestral (h) */
+window.PA_REP_MIN_EFETIVO_DIA=4;   /* efetivo mínimo por dia depois da reposição (premissa; ajustar se a regra for outra) */
+window.PA_REP_MIN_TURNO=2;         /* militares mínimos em cada turno/guarnição */
+window.PA_REP_ANTECEDENCIA_DIAS=2; /* só sugere datas a partir de hoje + N dias */
+window.PA_REP_HORAS_TURNO=10.5;    /* turno de 10 h + 30 min de pré-turno, usado quando não há turno futuro para medir */

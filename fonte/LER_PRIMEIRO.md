@@ -103,3 +103,11 @@ Não edite o `index.html` minificado. Altere `base/src.html`, `parts/`, `patch_r
 ## GitHub
 
 O repositório `painelaguaboa/painelaguaboa.github.io` é público. A pasta `/fonte` no GitHub, se existir, traz só a linha de montagem do HTML — **não** o `Code.gs`, porque ele tem IDs de planilhas internas, da pasta 07 e a tabela de nº PM. Esses arquivos do servidor ficam só nesta pasta do Drive e na box.
+
+## v4.5.2 (teste, 02/12/2026): Gestão de Reposição de Folga
+- Pedido do Matheus (02/12/2026): saldo de horas do mês anterior por militar, acumulado do trimestre e reposição de folga (card na **Carga horária > Horas do mês** e na **Situação individual**), com botão verde que abre o WhatsApp dele com o texto pronto.
+- Código: `parts/addon_v452.js` (cálculo e telas), `parts/addon_v452.css`, constantes únicas no fim de `parts/config_head.js` (`WHATSAPP_SGT`, `PA_REP_*`). O `montar.py` insere os cards e a faixa de teste.
+- O mês anterior (e os meses anteriores do trimestre) vêm do mesmo servidor por `?mes=AAAA-MM`, lidos por um quadro oculto do próprio painel (`?mes=…&pasub=1`), com o mesmo cálculo do Resumo por militar. Nenhum dado fica no HTML. Se a escala do mês não existe (hoje: outubro/2026), o mês fica fora e o trimestre aparece como parcial.
+- Regras: saldo = horas registradas − limite do mês; “Reposição recomendada” se o acúmulo do mês anterior passa de 10 h e a previsão de fim do mês continua acima de 10 h; “Atenção” se a projeção do mês fica acima do limite e a previsão chega a 5 h ou mais; reposição nunca passa do saldo acumulado (160 h/mês e 480 h/trimestre), em turnos inteiros, com datas que mantêm o efetivo mínimo (`PA_REP_MIN_EFETIVO_DIA` = 4 por dia e `PA_REP_MIN_TURNO` = 2 por turno: premissas a confirmar).
+- Conferência: `conferir_painel.py` ganhou a área “Reposição de folga (v4.5.2)” (saldo × página independente do mês, aritmética, trimestre, regra da situação, limites, datas contra a matriz da escala do servidor, links do WhatsApp, aba pessoal).
+- Relatório mensal para o GP: `relatorio-horas/` no repositório de memória do bot (MODELO.md e gerar_relatorio.py). Só gera; nada é enviado sem aprovação.
