@@ -54,8 +54,9 @@ JS_SITE = r"""async()=>{const g=n=>{try{const d=dash.data(n);return d&&d.status=
  const ops=(g('ops')||[]).map(o=>({data:o.data,verificar:!!o.verificar}));
  const metas=(g('metas')||[]).map(m=>({sigla:m.sigla,real:m.real,meta:m.meta,proj:m.proj}));
  const vis=(g('visitas')||[]).map(v=>({reds:v.reds,codigo:v.codigo,feita:!!v.feita,fora:!!v.fora}));
+ const milesc=[...new Set((g('escala')||[]).map(r=>r.militar))];
  const fx=document.getElementById('aviso-reds-ate');
- return {versao:(document.querySelector('.rodape')||{}).innerText||'',cal,reg,ops,metas,vis,faixa:fx?{txt:fx.textContent,atrasado:fx.classList.contains('atrasado'),visivel:fx.getClientRects().length>0}:null,
+ return {versao:(document.querySelector('.rodape')||{}).innerText||'',cal,reg,ops,metas,vis,milesc,faixa:fx?{txt:fx.textContent,atrasado:fx.classList.contains('atrasado'),visivel:fx.getClientRects().length>0}:null,
    embutido:{opd:!!window.PA_OPD_TESTE,conf:!!window.PA_REDS_CONF_TESTE,npm_fixo:false}}}"""
 
 def ler_site(url):
@@ -86,7 +87,8 @@ def main():
     if P['REGISTROS'] is None: R.nc('REDS', 'REGISTROS planilha x servidor', 'exportação REGISTROS.csv ausente')
     else:
         preg = {r['Nº REDS'] for r in P['REGISTROS']}
-        R.ok('REDS', 'total de REDS (planilha x servidor)', len(preg), len(sreg))
+        R.ok('REDS', 'total de REDS (planilha x servidor)', len(preg), len(sreg),
+               ('' if len(preg) == len(sreg) else 'Se o servidor traz 0 e a planilha tem registros, a planilha REDS do mês não está legível para a conta que executa o Apps Script (matheus.igreen.energy): compartilhar como leitor e/ou cadastrar o ID na aba CONFIG, coluna ID REDS.'))
         R.ok('REDS', 'REDS na planilha e fora do servidor', '[]', json.dumps(sorted(preg - sreg)))
         R.ok('REDS', 'REDS no servidor e fora da planilha', '[]', json.dumps(sorted(sreg - preg)))
         pd = collections.Counter(dbr(r['DATA']) for r in P['REGISTROS']); sd = collections.Counter(dbr(r['DATA']) for r in reg)
@@ -197,6 +199,18 @@ def main():
             ab_srv = sum(1 for r in reg if norm(r.get('MUNICÍPIO')) == 'AGUA BOA'); ab_site = sum(1 for x in S['reg'] if norm(x['mun']) == 'AGUA BOA')
             R.ok('Site', 'REDS de Água Boa (card Registros)', ab_srv, ab_site)
             R.ok('Site', 'operações lidas (servidor x site)', len(ops), len(S['ops']))
+            # v4.5.1 (02/12/2026): linhas de efetivo, totais e legenda da escala nunca viram militar em nenhuma tela
+            esc = raw.get('escala') or []
+            if isinstance(esc, dict): esc = esc.get('values') or []
+            esperados = []
+            for r in esc[2:]:
+                if str((r or [''])[0]).strip().upper() == 'LEGENDA': break
+                nome = str((r + ['', ''])[1]).strip()
+                if nome and len(re.sub(r'\D', '', str(r[0]))) >= 5: esperados.append(nome)
+            nomes_site = S.get('milesc') or []
+            R.ok('Escala', 'militares na grade da escala (servidor x site)', len(esperados), len(nomes_site))
+            R.ok('Escala', 'nenhuma linha de efetivo/total/legenda tratada como militar', '[]',
+                 json.dumps([n for n in nomes_site if re.match(r'(?i)^(EFETIVO|TOTAL|SUBTOTAL|LEGENDA|HOR[ÁA]RIO|OBSERVA|RESUMO)', n)], ensure_ascii=False))
             f = S['faixa'] or {}
             R.ok('Site', 'faixa REDS visível', True, bool(f.get('visivel')))
             if uc: R.ok('Site', 'faixa REDS mostra a data conferida', uc[8:10] + '/' + uc[5:7], (re.search(r'conferido até (\d\d/\d\d)', f.get('txt', '')) or [None, '—'])[1])

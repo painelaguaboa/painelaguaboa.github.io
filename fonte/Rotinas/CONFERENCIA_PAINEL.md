@@ -18,6 +18,7 @@ Criada em 27/11/2026 (horário de Brasília), a pedido do Matheus: "Esse dashboa
 | METAS | META e REALIZADO: planilha × servidor × site |
 | CV (rol taxativo) | CV de Água Boa recalculado com REGISTROS × D_NATUREZAS_CV × linha CV_CRIMES da aba METAS (total e lista de REDS); CATEGORIA "crime violento" fora do rol; natureza do rol sem código na dimensão; visita A20001 indicada para crime fora do rol |
 | Visitas (v4.4.6) | aba CRIMES E VISITAS (servidor) × tela Visitas do site: 1 linha por código indicado (A20028, A20001, A20002/U33004) e situação igual à coluna STATUS DA VISITA |
+| Escala (v4.5.1) | militares da grade da escala (servidor × site); nenhuma linha de efetivo, total ou legenda tratada como militar |
 | Site | sem erro de JavaScript, sem cópia de dados embutida, total de REDS, REDS de Água Boa, faixa REDS visível com a data certa |
 
 ## Rotina diária (8h45, depois da R1)
@@ -51,3 +52,6 @@ Estão no box em `/workspace/painel/v443/ferramentas/` e no Drive em Fonte/ferra
 
 ## Virada de mês sem a planilha REDS
 Desde 01/12/2026: se a planilha REDS do mês atual ainda não existir (servidor com `reds_reg`/`reds_conf`/`reds_metas` vazios e exportações só com cabeçalho), a conferência **não força números**. Ela registra “planilha REDS do mês atual ainda não disponível”, não exige “conferido até ontem” nem a linha CV_CRIMES, e confere se a faixa do site (`#aviso-reds-ate`) está visível com “REDS de <mês> ainda não disponível”. O portão de 100% neste caso só se cumpre com essa faixa visível e os demais totais zerados batendo entre planilha, servidor e site.
+
+## Leitura das planilhas na virada de mês (02/12/2026)
+Ler as planilhas com a conta que é dona do arquivo (a planilha REDS de dezembro está na conta ab.destacamento, conector default). Uma exportação só com cabeçalho, de planilha que já tem registros, passa a conferência sem que o painel esteja lendo os dados. Ver `Rotinas/VIRADA_DE_MES.md`.

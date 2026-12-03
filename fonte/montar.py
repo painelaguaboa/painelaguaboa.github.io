@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.0 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.1 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.0 (02/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.0-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.1 (02/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.1-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.0</strong> — 02/12/2026 (horário de Brasília). O horário de cada turno (por exemplo SOU 08–18 em dezembro) passa a ser lido da legenda da escala do mês, e não de um valor fixo no código.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.1</strong> — 02/12/2026 (horário de Brasília). Linhas da escala que não são militar (por exemplo “EFETIVO NO DIA”, totais e legenda) deixam de aparecer como militar nos gráficos e resumos de Carga horária.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -467,20 +467,37 @@ rep("'3':'14–20','4*':'20–02','SOU':'13–23'};\n  const corte=", "'3':'14�
 rep("'4*':26,'SOU':23};const agoraMs=Date.now();", "'4*':26,'SOU':23};window.paLegAplicar(null,FIM);const agoraMs=Date.now();")
 rep("const h=HORESC[c];if(!h){add(r.data,r.reds,'Militar fora da escala no dia'", "const h=window.paLegEsc(c,HORESC);if(!h){add(r.data,r.reds,'Militar fora da escala no dia'")
 # cache local separado do oficial
-rep("const CK='pa_v434_dados_'", "const CK='pa_v450t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v450t_dados_/")
+
+# ---------- v4.5.1 (02/12/2026): linhas de efetivo, totais e legenda da escala nunca viram militar ----------
+# Causa: o carregador da escala (dash.loader('escala')) tratava toda linha entre o cabeçalho e a LEGENDA como militar. Em
+# dezembro a grade ganhou a linha “EFETIVO NO DIA” (sem matrícula), que apareceu como “EFETIVO No Dia” (13 h) no gráfico
+# “Horas previstas para o mês” e entrou no Resumo por militar. Agora só é militar a linha com matrícula (5 dígitos ou mais)
+# ou com graduação no nome, e nunca uma linha cujo nome comece por EFETIVO, TOTAL, LEGENDA, HORÁRIO etc. O mesmo filtro vale
+# na previsão do mês seguinte (card Escala).
+rep("dash.loader('escala',{fn:({answer})=>{",
+"""window.paEhMilitar=function(nome,mat){const n=String(nome||'').replace(/\\s+/g,' ').trim();if(!n)return false;
+  if(/^(EFETIVO|TOTAL|SUBTOTAL|LEGENDA|HOR[ÁA]RIO|OBSERVA|RESUMO|M[ÉE]DIA|M[ÍI]NIMO|M[ÁA]XIMO|SALDO|DIA (DO|DA)\\b|CONTROLE|VERIFICA|CHECK|REGRA|USO INTERNO)/i.test(n))return false;
+  const m=String(mat==null?'':mat).replace(/[^0-9]/g,'');
+  return m.length>=5||/^(SGT|CB|SD|TEN|SUBTEN|ST|CAP|MAJ|CEL|ASP|AL)(\\s|$)/i.test(n)||/^[123]º(\\s|$)/i.test(n)};
+dash.loader('escala',{fn:({answer})=>{""")
+rep("if(!nome||/LEGENDA|HOR/i.test(nome))break;for(let d=1;d<=31;d++){",
+    "if(!nome||/LEGENDA|HOR/i.test(nome)||/^LEGENDA$/i.test(String(r[0]||'').trim()))break;if(!window.paEhMilitar(nome,r[0]))continue;for(let d=1;d<=31;d++){")
+rep("const nome=String(r[1]||'').trim();const mat=String(r[0]||'').replace(/[^0-9]/g,'');if(!nome||!mat)continue;",
+    "const nome=String(r[1]||'').trim();const mat=String(r[0]||'').replace(/[^0-9]/g,'');if(!nome||!mat||(window.paEhMilitar&&!window.paEhMilitar(nome,r[0])))continue;")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v451t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v451t_dados_/")
 
 OUT = D
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.0 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.0-teste", "Painel v4.5.0")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.1 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.1-teste", "Painel v4.5.1")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v450t_dados_", "pa_v450_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.0")
+    s = s.replace("pa_v451t_dados_", "pa_v451_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.1")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')
