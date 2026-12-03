@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.4 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.5 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.4 (02/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.4-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.5 (02/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.5-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.4</strong> — 02/12/2026 (horário de Brasília). Saldo de horas em número grande no destaque, na Carga horária e na Situação individual; reposição só no trimestre civil do acúmulo, sem mostrar dias nem datas.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.5</strong> — 02/12/2026 (horário de Brasília). Botões do card de horas e reposição no padrão visual do painel (mesmo estilo do Extrato e das abas); o WhatsApp permanece verde no mesmo formato.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -496,8 +496,8 @@ rep("  <div class='card mt' id='resumo-militar'>",
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v454t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v454t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v455t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v455t_dados_/")
 
 OUT = D
 
@@ -509,7 +509,7 @@ DESTAQUE_REPO = (
 "<p class='destaque-repo-s'>Saldo de horas em destaque, horas trabalhadas no mês (160 h) e acumulado do trimestre (480 h).</p>"
 "<div class='filtro'><label for='sel-mil-home'>Militar</label><select id='sel-mil-home' aria-label='Militar'></select></div>"
 "<div data-draw='repo-destaque'></div>"
-"<button type='button' class='destaque-repo-btn' onclick=\"PA.abrirRepo()\">Ver detalhes e solicitar reposição</button>"
+"<p class='ext-abrir'><button type='button' class='btn-atalho' onclick=\"PA.abrirRepo()\">Ver detalhes e solicitar reposição</button></p>"
 "</div>" + "\n"
 )
 rep("<div id='inicio' class='home-padrao'>\n<div class='banner-teste' role='status'>\n",
@@ -546,12 +546,12 @@ if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.4 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.4-teste", "Painel v4.5.4")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.5 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.5-teste", "Painel v4.5.5")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v454t_dados_", "pa_v454_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.4")
+    s = s.replace("pa_v455t_dados_", "pa_v455_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.5")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

@@ -46,3 +46,24 @@
   .pa .rep-hora-v{font-size:1.1rem}
   .pa table.cards td .rep-hora-grande{margin:0}
 }
+
+
+/* v4.5.5 (02/12/2026) — botões novos no padrão visual já existente (btn-atalho, pbtn, filtro select, btn-atu) */
+.pa .destaque-repo{cursor:default;border-left-width:6px;border-left-color:var(--pmmg-caqui,#C5A572);background:var(--color-panel,#fff)}
+.pa .destaque-repo:hover,.pa .destaque-repo:focus-visible{background:var(--color-panel,#fff);outline:0}
+.pa .destaque-repo .filtro{display:flex;gap:var(--cds-gap-md,12px);align-items:center;flex-wrap:wrap;margin:0 0 var(--cds-gap-md,12px)}
+.pa .destaque-repo .filtro label{font-weight:var(--cds-font-weight-medium,500)}
+.pa .destaque-repo .filtro select,
+.pa #sel-mil-home{
+  min-height:40px;min-width:220px;max-width:100%;font:inherit;padding:0 8px;
+  border:1px solid var(--color-border-line);border-radius:0;background:var(--color-panel,#fff);color:var(--color-fg)
+}
+.pa .destaque-repo .ext-abrir{margin:0}
+.pa .destaque-repo .btn-atalho{display:inline-block;min-width:240px;max-width:100%}
+.pa .destaque-repo-btn{display:none} /* classe antiga, não usar */
+@media (max-width:700px){
+  .pa .destaque-repo .filtro select,
+  .pa #sel-mil-home{min-width:0;width:100%}
+  .pa .destaque-repo .btn-atalho{width:100%}
+  .pa .rep-acao .rep-wpp{width:100%}
+}
