@@ -89,6 +89,13 @@ def ler_reposicao(url):
         if not pg.evaluate("()=>!!(window.PA&&PA.rep&&PA.rep.carregar)"):
             b.close(); return out
         out['versao_ok'] = True
+        # destaque da tela inicial (antes de sair da home)
+        try:
+            pg.wait_for_timeout(800)
+            out['destaque_txt'] = pg.evaluate("()=>((document.getElementById('destaque-repo')||{}).innerText||'')")
+            out['destaque_tem_sel'] = pg.evaluate("()=>!!document.getElementById('sel-mil-home')")
+        except Exception:
+            out['destaque_txt'] = ''; out['destaque_tem_sel'] = False
         pg.evaluate("()=>{const x=document.querySelector(\"[data-abrir='carga']\");if(x)x.click()}"); pg.wait_for_timeout(1200)
         pg.evaluate("()=>{const t=document.querySelector(\"button.tab[data-tab='carga']\");if(t)t.click()}")
         pg.wait_for_function("()=>document.querySelector('#repo-folga table')", timeout=170000)
@@ -99,6 +106,9 @@ def ler_reposicao(url):
         out['tabela_hrefs'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga table a.rep-wpp')].map(a=>a.href)")
         out['tabela_desab'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga table button.rep-wpp')].map(a=>({off:a.disabled,txt:a.textContent}))")
         out['tabela_linhas'] = pg.evaluate("()=>document.querySelectorAll('#repo-folga table tbody tr').length")
+        out['geral_txt'] = pg.evaluate("()=>((document.getElementById('repo-folga')||{}).innerText||'')")
+        out['geral_headers'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga table thead th')].map(x=>x.textContent)")
+        out['geral_saldos'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga .rep-hora-num')].map(x=>x.textContent)")
         out['erros_js'] = erros
         # card pessoal: primeiro militar que não está em dia
         res = out['res'] or {}
@@ -112,6 +122,8 @@ def ler_reposicao(url):
             out['pessoal'] = {'ordem': alvo['ordem'], 'href': pg.evaluate("()=>{const a=document.querySelector('[data-draw=repo-pessoal] a.rep-wpp');return a?a.href:''}"),
                               'off': pg.evaluate("()=>{const a=document.querySelector('[data-draw=repo-pessoal] button.rep-wpp');return a?a.disabled:null}"),
                               'status': pg.evaluate("()=>(document.querySelector('[data-draw=repo-pessoal] .rep-st')||{}).textContent||''"),
+                              'txt': pg.evaluate("()=>((document.querySelector('[data-draw=repo-pessoal]')||{}).innerText||'')"),
+                              'saldo': pg.evaluate("()=>(document.querySelector('[data-draw=repo-pessoal] .rep-hora-num')||{}).textContent||''"),
                               'so_ele': pg.evaluate("(n)=>{const t=document.querySelector('[data-draw=repo-pessoal]').textContent;return t.indexOf(n)<0}", nome)}
         # meses anteriores em páginas novas (sem quadro oculto)
         out['meses'] = {}
@@ -198,20 +210,54 @@ def conferir_reposicao(R, rep, raw):
         if cnt[d] - rem[d] < cfg['minDia']: prob.append('dia %d' % d)
     for (d, c) in remc:
         if cod[(d, c)] - remc[(d, c)] < cfg['minTurno']: prob.append('turno %s dia %d' % (c, d))
-    R.ok(A, 'datas sugeridas: turno previsto na escala, a partir de hoje+' + str(cfg.get('antec')) + ' dia(s), efetivo mínimo (' + str(cfg.get('minDia')) + '/dia, ' + str(cfg.get('minTurno')) + '/turno) preservado', '[]', json.dumps(prob))
-    # 7) WhatsApp
+    # 6) o card não mostra quantidade de dias nem datas de reposição (em lugar nenhum)
+    def tem_data_ou_dias(txt):
+        t = str(txt or '')
+        if re.search(r'(?i)datas? poss[ií]veis|reposição sugerida|datas a combinar|\d+\s*turnos?\s*\(|dias sugeridos', t):
+            return True
+        if re.search(r'(?i)\b\d{1,2}/\d{2}\s*\((dom|seg|ter|qua|qui|sex|s[áa]b)\)', t):
+            return True
+        return False
+    vis = ' '.join([str(rep.get('geral_txt') or ''), str((rep.get('pessoal') or {}).get('txt') or ''), str(rep.get('destaque_txt') or '')])
+    R.ok(A, 'card geral, aba pessoal e destaque não exibem quantidade de dias nem datas de reposição', False, tem_data_ou_dias(vis))
+    heads = ' | '.join(rep.get('geral_headers') or [])
+    R.ok(A, 'tabela sem colunas de datas ou de quantidade de turnos sugeridos', False, bool(re.search(r'(?i)datas? poss[ií]veis|reposição sugerida', heads)))
+    # 7) WhatsApp — pede reposição até o fim do trimestre, sem citar quantidade de dias
     num = rep.get('numero') or ''
     precisa = [l for l in L if l['st'] != 'ok']
     if num:
         pref = 'https://wa.me/' + num + '?text='
         from urllib.parse import unquote
-        R.ok(A, 'link do WhatsApp (https://wa.me/<número>?text=) em todo militar que precisa', '[]', bad(lambda l: l['st'] == 'ok' or (l['wpp'].startswith(pref) and unquote(l['wpp'][len(pref):]).startswith('Sargento Trindade, sou o ') and 'Solicito avaliar reposição de folga em ' in unquote(l['wpp']))))
+        def wpp_ok(l):
+            if l['st'] == 'ok':
+                return True
+            if not l.get('wpp', '').startswith(pref):
+                return False
+            txt = unquote(l['wpp'][len(pref):])
+            if not txt.startswith('Sargento Trindade, sou o '):
+                return False
+            if 'Solicito avaliar reposição de folga até o fim do trimestre' not in txt:
+                return False
+            if re.search(r'(?i)\b(\d+\s*)?(dia|dias|turno|turnos)\b', txt) or re.search(r'\d{1,2}/\d{2}', txt):
+                return False
+            return True
+        R.ok(A, 'link do WhatsApp (https://wa.me/<número>?text=) em todo militar que precisa, sem citar dias', '[]', bad(wpp_ok))
         R.ok(A, 'botões da tabela = links do cálculo', sorted(l['wpp'] for l in precisa), sorted(rep.get('tabela_hrefs') or []))
         pe = rep.get('pessoal')
         if pe:
             esp = next(l['wpp'] for l in L if l['ordem'] == pe['ordem'])
             R.ok(A, 'aba pessoal: botão do WhatsApp com o texto do próprio militar', esp, pe['href'])
             R.ok(A, 'aba pessoal: mostra só os dados do militar escolhido', True, bool(pe['so_ele']))
+            R.ok(A, 'aba pessoal: saldo de horas visível em número grande (formato brasileiro)', True, bool(re.search(r'[+\u2212\-]?(?:\d{1,3},\d|\d+) h', pe.get('saldo') or '')))
+            R.ok(A, 'aba pessoal: horas do mês (160 h) e trimestre (480 h) visíveis', True, ('160 h' in (pe.get('txt') or '') and '480 h' in (pe.get('txt') or '')))
+        # saldo grande no card geral
+        saldos = rep.get('geral_saldos') or []
+        R.ok(A, 'card geral: um saldo visível para cada militar da tabela', len(L), len(saldos))
+        R.ok(A, 'card geral: saldos no formato brasileiro (ex.: +30,6 h acumuladas)', True, all(re.search(r'[+\u2212\-]?(?:\d{1,3},\d|\d+) h', x or '') for x in saldos) if saldos else False)
+        R.ok(A, 'card geral: horas do mês (160 h) e trimestre (480 h) visíveis', True, ('160 h' in (rep.get('geral_txt') or '') and '480 h' in (rep.get('geral_txt') or '')))
+        R.ok(A, 'destaque da tela inicial presente, com seletor de militar', True, bool(rep.get('destaque_tem_sel')) and 'Minhas horas e reposição de folga' in (rep.get('destaque_txt') or ''))
+        R.ok(A, 'trimestre civil informado no card (out–dez em dezembro)', True, 'out–dez' in (rep.get('geral_txt') or '') or 'out-dez' in (rep.get('geral_txt') or ''))
+        R.ok(A, 'mês anterior no mesmo trimestre que o mês corrente (dezembro: novembro entra)', True, bool(rep.get('res', {}).get('antMesmo', True)))
     else:
         R.ok(A, 'sem número: botões desabilitados ("número em configuração")', len(precisa), sum(1 for x in rep.get('tabela_desab') or [] if x['off'] and 'número em configuração' in x['txt']))
 

@@ -111,3 +111,12 @@ O repositório `painelaguaboa/painelaguaboa.github.io` é público. A pasta `/fo
 - Regras: saldo = horas registradas − limite do mês; “Reposição recomendada” se o acúmulo do mês anterior passa de 10 h e a previsão de fim do mês continua acima de 10 h; “Atenção” se a projeção do mês fica acima do limite e a previsão chega a 5 h ou mais; reposição nunca passa do saldo acumulado (160 h/mês e 480 h/trimestre), em turnos inteiros, com datas que mantêm o efetivo mínimo (`PA_REP_MIN_EFETIVO_DIA` = 4 por dia e `PA_REP_MIN_TURNO` = 2 por turno: premissas a confirmar).
 - Conferência: `conferir_painel.py` ganhou a área “Reposição de folga (v4.5.2)” (saldo × página independente do mês, aritmética, trimestre, regra da situação, limites, datas contra a matriz da escala do servidor, links do WhatsApp, aba pessoal).
 - Relatório mensal para o GP: `relatorio-horas/` no repositório de memória do bot (MODELO.md e gerar_relatorio.py). Só gera; nada é enviado sem aprovação.
+
+## v4.5.3 (02/12/2026): destaque de horas e reposição de folga
+- Pedido do Matheus (02/12/2026, 23h10): a possibilidade de ver as horas e a reposição estava escondida. Na tela inicial há um bloco visível **Minhas horas e reposição de folga**, que abre a Situação individual e leva ao card. Na Situação individual o card fica no topo, logo após a escolha do militar. Na Carga horária o card geral vem antes do gráfico.
+- Código: `parts/addon_v453.js` (`PA.abrirRepo`), `parts/addon_v453.css`, rearranjo no `montar.py`. Vale no celular (botão com área de toque ampla no topo da home).
+
+## v4.5.4 (02/12/2026): saldo visível, reposição só no trimestre, sem dias nem datas
+- Pedidos do Matheus (02/12, 23h18–23h20): o trimestre é civil (jan–mar, abr–jun, jul–set, out–dez), com 480 h; a reposição acontece no mesmo trimestre do acúmulo e o saldo não passa na virada. O card mostra que o militar tem direito à reposição, mas não mostra quantidade de dias nem datas (card geral, aba pessoal e destaque). O saldo de cada militar aparece em número grande no formato brasileiro (ex.: “+30,6 h acumuladas” ou “−5,3 h”), com as horas trabalhadas no mês contra 160 h e o acumulado do trimestre contra 480 h. O texto do WhatsApp pede reposição até o fim do trimestre, sem citar quantidade de dias.
+- Em dezembro/2026 o trimestre é out–dez/2026; o saldo de novembro só gera direito à reposição em dezembro.
+
