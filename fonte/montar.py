@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.5 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.7 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.5 (02/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.5-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.7 (03/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.7-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.5</strong> — 02/12/2026 (horário de Brasília). Botões do card de horas e reposição no padrão visual do painel (mesmo estilo do Extrato e das abas); o WhatsApp permanece verde no mesmo formato.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.7</strong> — 03/12/2026 (horário de Brasília). A Palio 25651 saiu dos cards de viaturas (não é mais utilizada pelo Destacamento). A Duster 38539 entra no rodízio com nome certo.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -84,6 +84,7 @@ secao('Pessoal', [
     card('carga','i-relogio','Carga horária','Acima do limite neste mês','m-carga'),
     card('ferias','i-cal','Férias','De férias hoje','m-fer','ir'),
     card('info-militares','i-pessoas','Informações de Militares','Carteira, arma, colete e munição','m-im'),
+    card('situacao','i-cal','Reposição de folga','Com reposição disponível · ver minhas horas','m-repo','ir'),
 ]) +
 secao('Logística', [
     card('viaturas','i-vtr','Abastecimento','Combustível no mês','m-log','ir'),
@@ -496,8 +497,8 @@ rep("  <div class='card mt' id='resumo-militar'>",
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v455t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v455t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v457t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v457t_dados_/")
 
 OUT = D
 
@@ -512,8 +513,8 @@ DESTAQUE_REPO = (
 "<p class='ext-abrir'><button type='button' class='btn-atalho' onclick=\"PA.abrirRepo()\">Ver detalhes e solicitar reposição</button></p>"
 "</div>" + "\n"
 )
-rep("<div id='inicio' class='home-padrao'>\n<div class='banner-teste' role='status'>\n",
-    "<div id='inicio' class='home-padrao'>\n" + DESTAQUE_REPO + "<div class='banner-teste' role='status'>\n")
+# v4.5.6: o bloco grande saiu do topo; o acesso é o quadro da seção Pessoal.
+
 # card geral da Carga horária vai para antes do gráfico (primeiro card da aba)
 rep(
 """  <div class='card mt' id='repo-folga'>
@@ -542,16 +543,38 @@ rep(
     <div class='repo-pessoal' data-draw='repo-pessoal'></div>
     <div class='meu' data-draw='meu'></div>""")
 
+
+# ---------- v4.5.7 (03/12/2026): Palio 25651 fora dos cards; Duster 38539 no rodízio ----------
+# Ordem do Matheus (03/12/2026): a 25651 não é mais utilizada pelo Destacamento.
+# Os registros históricos de turno e abastecimento permanecem; a viatura sai dos cards e do gráfico de uso.
+rep("const NMV={'21518':'L200 21518','30074':'Duster 30074','25651':'Palio 25651','28305':'Palio 28305','29530':'BMW 29530','29558':'BMW 29558','20562':'XRE 20562','20566':'XRE 20566'};",
+    "const NMV={'21518':'L200 21518','30074':'Duster 30074','38539':'Duster 38539','25651':'Palio 25651','28305':'Palio 28305','29530':'BMW 29530','29558':'BMW 29558','20562':'XRE 20562','20566':'XRE 20566'};\nPA.vtrFora=function(p){return /25651/.test(String(p||''))};")
+rep("const NM={'21518':'L200 21518','30074':'Duster 30074','25651':'Palio 25651'};",
+    "const NM={'21518':'L200 21518','30074':'Duster 30074','38539':'Duster 38539'};")
+rep("].filter(p=>!/^29/.test(p));",
+    "].filter(p=>!/^29/.test(p)&&!PA.vtrFora(p));")
+rep("const CAP={'21518':75,'30074':50,'25651':51,'28305':51,'29530':11,'29558':11};",
+    "const CAP={'21518':75,'30074':50,'38539':50,'25651':51,'28305':51,'29530':11,'29558':11};")
+rep("el.replaceChildren();const d=dash.data('odo_atual');if(d.status!=='ok'||!d.data){el.textContent='—';return}d.data.forEach(r=>{",
+    "el.replaceChildren();const d=dash.data('odo_atual');if(d.status!=='ok'||!d.data){el.textContent='—';return}d.data.filter(r=>!PA.vtrFora(r.viatura)).forEach(r=>{")
+
+
+# cards da carta, gráfico de uso, lista de custos e atalho da inicial também ignoram a 25651
+rep("ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).filter(v=>/^[0-9]{5}$/.test(v))])].filter(v=>v!=='28305');",
+    "ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).filter(v=>/^[0-9]{5}$/.test(v))])].filter(v=>v!=='28305'&&!PA.vtrFora(v));")
+rep("(c.itens||[]).forEach(raw=>{",
+    "(c.itens||[]).filter(raw=>!PA.vtrFora((raw&&(raw.prefixo||raw.nome||raw.viatura))||'')).forEach(raw=>{")
+
 if os.environ.get('OFICIAL') == '1':
     # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.5 (02/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.5-teste", "Painel v4.5.5")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.7 (03/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.7-teste", "Painel v4.5.7")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v455t_dados_", "pa_v455_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.5")
+    s = s.replace("pa_v457t_dados_", "pa_v457_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.7")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

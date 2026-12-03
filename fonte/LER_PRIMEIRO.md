@@ -1,4 +1,8 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.5.1 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.5.7 oficial)
+
+## v4.5.7 (03/12/2026)
+Pedido do Matheus (03/12/2026): a Palio 25651 não é mais utilizada pelo Destacamento. Os cards de viaturas (odômetro, carta situacional e o gráfico de uso) deixam de exibi-la. O nome "Duster 38539" passa a aparecer no lugar do prefixo cru, e ela entra no rodízio visual no lugar da 25651. Os registros históricos de turno e de abastecimento da 25651 não são apagados. Função `PA.vtrFora`. A carta situacional de 27/11 já não trazia a 25651 no bloco de Água Boa (estava na aba EM14RPM, estocada para alienação).
+
 
 ## REGRAS DE CONFIABILIDADE (Matheus, 27/11/2026 — valem acima de tudo)
 1. **As planilhas são o backend e a única fonte da verdade.** O painel só lê e exibe. É proibido dado embutido ou cópia no HTML e proibido número calculado fora das tabelas sem rastreio. Todo número do painel vem de uma extração lançada nas planilhas pelas rotinas, com registro no LOG.
@@ -122,4 +126,8 @@ O repositório `painelaguaboa/painelaguaboa.github.io` é público. A pasta `/fo
 
 ## v4.5.5 (02/12/2026): botões no padrão visual do painel
 - Pedido do Matheus (02/12, 23h33): os botões novos estavam fora de padrão. O atalho “Ver detalhes e solicitar reposição” passou a usar a classe já existente `btn-atalho` (a mesma de “Abrir o Extrato de horas”). O seletor de militar do destaque usa o mesmo estilo de `.filtro select`. O botão do WhatsApp permanece verde, mas com a mesma altura, padding, borda, raio 0, fonte e peso dos botões escuros (`btn-atu` / `btn-atalho`). As regras da v4.5.4 (saldo em destaque, trimestre civil, sem dias nem datas) não mudam.
+
+
+## v4.5.6 (02/12/2026): quadro Reposição de folga na seção Pessoal
+- Pedido do Matheus (02/12, 23h44): o bloco grande “Minhas horas e reposição de folga” no topo da inicial, logo abaixo de “Hoje e alertas”, não fazia sentido naquele lugar. O acesso passou a ser um quadro na seção Pessoal, no mesmo formato dos outros (ícone dourado, título em maiúsculas, número grande e linha de descrição, borda dourada à esquerda), logo após Informações de Militares, preenchendo o espaço vazio da grade. Título: Reposição de folga. Número: militares com reposição disponível. Descrição: “Com reposição disponível · ver minhas horas”. O toque abre a Situação individual, com o card de saldo no topo e o seletor de militar. Sem dias nem datas. As regras da v4.5.5 (saldo em destaque, trimestre civil, botões no padrão do painel, WhatsApp verde no mesmo formato) não mudam.
 
