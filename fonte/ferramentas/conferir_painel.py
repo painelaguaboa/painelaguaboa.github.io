@@ -73,6 +73,148 @@ def ler_site(url):
     d['erros_js'] = erros
     return d
 
+
+def ler_reposicao(url):
+    """v4.5.2: lê o card de Gestão de Reposição de Folga e, em páginas novas e independentes, o resumo de cada mês usado no cálculo."""
+    from playwright.sync_api import sync_playwright
+    out = {'versao_ok': False}
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        ctx = b.new_context(viewport={'width': 390, 'height': 844})
+        pg = ctx.new_page(); erros = []
+        pg.on('pageerror', lambda e: erros.append(str(e)[:200]))
+        pg.goto(url, wait_until='domcontentloaded')
+        pg.wait_for_function("()=>{try{const c=dash.data('calendario');return c&&c.status==='ok'}catch(e){return false}}", timeout=150000)
+        pg.wait_for_timeout(3000)
+        if not pg.evaluate("()=>!!(window.PA&&PA.rep&&PA.rep.carregar)"):
+            b.close(); return out
+        out['versao_ok'] = True
+        pg.evaluate("()=>{const x=document.querySelector(\"[data-abrir='carga']\");if(x)x.click()}"); pg.wait_for_timeout(1200)
+        pg.evaluate("()=>{const t=document.querySelector(\"button.tab[data-tab='carga']\");if(t)t.click()}")
+        pg.wait_for_function("()=>document.querySelector('#repo-folga table')", timeout=170000)
+        pg.wait_for_timeout(800)
+        out['res'] = pg.evaluate("()=>PA.rep.resultado()")
+        out['numero'] = pg.evaluate("()=>String(window.WHATSAPP_SGT||'')")
+        out['cur_rows'] = pg.evaluate("()=>dash.data('resumo').data.map(x=>({ordem:x.ordem,saldo:x.saldo,projecao:x.projecao,limite:x.limite}))")
+        out['tabela_hrefs'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga table a.rep-wpp')].map(a=>a.href)")
+        out['tabela_desab'] = pg.evaluate("()=>[...document.querySelectorAll('#repo-folga table button.rep-wpp')].map(a=>({off:a.disabled,txt:a.textContent}))")
+        out['tabela_linhas'] = pg.evaluate("()=>document.querySelectorAll('#repo-folga table tbody tr').length")
+        out['erros_js'] = erros
+        # card pessoal: primeiro militar que não está em dia
+        res = out['res'] or {}
+        alvo = next((l for l in res.get('linhas', []) if l['st'] != 'ok'), None)
+        out['pessoal'] = None
+        if alvo:
+            nome = pg.evaluate("(o)=>{const r=dash.data('resumo').data.find(x=>x.ordem===o);return r?r.militar:null}", alvo['ordem'])
+            pg.evaluate("()=>{const t=document.querySelector(\"button.tab[data-tab='situacao']\");if(t)t.click()}"); pg.wait_for_timeout(800)
+            pg.select_option('#sel-mil', nome)
+            pg.wait_for_function("()=>document.querySelector('[data-draw=repo-pessoal] .rep-topo')", timeout=60000)
+            out['pessoal'] = {'ordem': alvo['ordem'], 'href': pg.evaluate("()=>{const a=document.querySelector('[data-draw=repo-pessoal] a.rep-wpp');return a?a.href:''}"),
+                              'off': pg.evaluate("()=>{const a=document.querySelector('[data-draw=repo-pessoal] button.rep-wpp');return a?a.disabled:null}"),
+                              'status': pg.evaluate("()=>(document.querySelector('[data-draw=repo-pessoal] .rep-st')||{}).textContent||''"),
+                              'so_ele': pg.evaluate("(n)=>{const t=document.querySelector('[data-draw=repo-pessoal]').textContent;return t.indexOf(n)<0}", nome)}
+        # meses anteriores em páginas novas (sem quadro oculto)
+        out['meses'] = {}
+        base = url.split('?')[0]
+        for ym in sorted({res.get('ant')} | set(res.get('meses_tri', []))):
+            if not ym: continue
+            q = ctx.new_page(); q.goto(base + '?mes=' + ym, wait_until='domcontentloaded')
+            try:
+                q.wait_for_function("()=>{try{const c=dash.data('resumo');return c&&c.status==='ok'}catch(e){return false}}", timeout=150000)
+                q.wait_for_timeout(1500)
+                out['meses'][ym] = q.evaluate("()=>dash.data('resumo').data.map(x=>({ordem:x.ordem,saldo:x.saldo,horas:x.horas_reais,limite:x.limite}))")
+            except Exception:
+                out['meses'][ym] = []
+            q.close()
+        b.close()
+    return out
+
+def conferir_reposicao(R, rep, raw):
+    A = 'Reposição de folga (v4.5.2)'
+    if not rep.get('versao_ok'):
+        R.ok(A, 'site com o card de reposição', 'n/a', 'n/a', 'versão do site anterior à v4.5.2: não se aplica'); return
+    res = rep.get('res') or {}; L = res.get('linhas') or []; cfg = res.get('cfg') or {}
+    R.ok(A, 'erros de JavaScript', '[]', json.dumps(rep.get('erros_js') or []))
+    R.ok(A, 'militares no card = militares do resumo do mês', len(rep['cur_rows']), len(L))
+    cur = {x['ordem']: x for x in rep['cur_rows']}
+    ant = res.get('ant'); mant = {x['ordem']: x for x in rep['meses'].get(ant, [])}
+    R.ok(A, 'mês anterior lido (' + str(ant) + ') em página independente', True, bool(mant) == bool(res.get('antOk')))
+    idx = {l['ordem']: i + 1 for i, l in enumerate(L)}
+    bad = lambda f: json.dumps(sorted(idx[l['ordem']] for l in L if not f(l)))
+    # 1) saldo do mês anterior: card x página independente (horas registradas − limite)
+    if mant:
+        R.ok(A, 'saldo do mês anterior (card x resumo independente) — nº do militar divergente', '[]', bad(lambda l: l['A'] is not None and l['ordem'] in mant and abs(l['A'] - mant[l['ordem']]['saldo']) < 0.051))
+        R.ok(A, 'saldo = horas registradas − limite do mês (aritmética)', '[]', bad(lambda l: l['ordem'] in mant and abs(round(mant[l['ordem']]['horas'] - mant[l['ordem']]['limite'], 1) - l['A']) < 0.11))
+    # 2) projeção do mês corrente e previsão no fim do mês
+    R.ok(A, 'saldo projetado do mês corrente (card x resumo)', '[]', bad(lambda l: abs(l['P'] - cur[l['ordem']]['saldo']) < 0.051))
+    R.ok(A, 'previsão no fim do mês = saldo anterior + saldo projetado', '[]', bad(lambda l: abs(l['fim'] - round((l['A'] or 0) + l['P'], 1)) < 0.11))
+    # 3) trimestre: soma dos meses lidos + projeção do mês corrente
+    def tri(l):
+        h = cur[l['ordem']]['projecao']; lim = cur[l['ordem']]['limite']
+        for ym in res.get('meses_tri', []):
+            x = next((r for r in rep['meses'].get(ym, []) if r['ordem'] == l['ordem']), None)
+            if x: h += x['horas']; lim += x['limite']
+        return h, lim
+    R.ok(A, 'horas e limite do trimestre (card x soma independente)', '[]', bad(lambda l: abs(l['tri_h'] - tri(l)[0]) < 0.11 and abs(l['tri_l'] - tri(l)[1]) < 0.11))
+    R.ok(A, 'referência do trimestre ≤ 3 × 160 h', True, all(l['tri_l'] <= cfg.get('tri', 480) + 0.05 for l in L))
+    # 4) regra da situação
+    def st(l):
+        A_, P, fim = l['A'], l['P'], l['fim']
+        if A_ is not None and A_ > cfg['lim10'] and fim > cfg['lim10']: return 'repor'
+        if fim >= cfg['lim10'] / 2 and P > 0: return 'atencao'
+        return 'ok'
+    R.ok(A, 'situação (em dia / atenção / reposição recomendada) segue a regra', '[]', bad(lambda l: l['st'] == st(l)))
+    # 5) a reposição nunca passa do saldo e preserva 160 h/mês e 480 h/trimestre
+    R.ok(A, 'horas repostas ≤ saldo acumulado (trimestre e fim do mês)', '[]', bad(lambda l: l['h'] <= max(0, min(l['fim'], l['tri_s'])) + 0.051))
+    R.ok(A, 'trimestre depois da reposição continua ≥ obrigação (480 h)', '[]', bad(lambda l: l['h'] == 0 or l['tri_s'] - l['h'] >= -0.051))
+    R.ok(A, 'mês depois da reposição não cai abaixo de 160 h além do saldo trazido', '[]', bad(lambda l: l['h'] == 0 or l['P'] - l['h'] >= -max(l['A'] or 0, 0) - 0.051))
+    R.ok(A, 'nenhuma reposição sugerida para militar em dia', '[]', bad(lambda l: l['st'] != 'ok' or (l['n'] == 0 and not l['datas'])))
+    # 6) datas: turnos previstos, a partir de hoje + antecedência, sem deixar dia/turno abaixo do efetivo mínimo (matriz da escala do servidor)
+    esc = raw.get('escala') or []
+    if isinstance(esc, dict): esc = esc.get('values') or []
+    legenda = {}
+    for r in esc:
+        if str((r or [''])[0]).strip().upper() == 'LEGENDA': legenda['_'] = 1; continue
+        if legenda and len(r) > 1 and re.search(r'\d.*[àa]s\s*\d', str(r[1]), re.I): legenda[str(r[0]).strip().upper()] = 1
+    mat = {}; dias = len(esc[0]) - 2 if esc else 0
+    for r in esc[2:]:
+        if str((r or [''])[0]).strip().upper() == 'LEGENDA': break
+        m = re.sub(r'\D', '', str(r[0]))
+        if len(m) >= 5: mat[int(m)] = [str(x).strip().upper() for x in (list(r) + [''] * 40)[2:2 + dias]]
+    cnt = collections.Counter(); cod = collections.Counter()
+    for m, row in mat.items():
+        for d, c in enumerate(row, 1):
+            if c in legenda: cnt[d] += 1; cod[(d, c)] += 1
+    hoje = res.get('hoje') or ''; dmin = res.get('diaMin')
+    rem = collections.Counter(); remc = collections.Counter(); prob = []
+    for l in L:
+        vistos = set()
+        for dt in l['datas']:
+            d, c = dt['dia'], str(dt['codigo']).strip().upper()
+            row = mat.get(l['ordem'])
+            if not row or d > len(row) or row[d - 1] != c or c not in legenda or d < dmin or d in vistos: prob.append(idx[l['ordem']]); continue
+            vistos.add(d); rem[d] += 1; remc[(d, c)] += 1
+    for d in rem:
+        if cnt[d] - rem[d] < cfg['minDia']: prob.append('dia %d' % d)
+    for (d, c) in remc:
+        if cod[(d, c)] - remc[(d, c)] < cfg['minTurno']: prob.append('turno %s dia %d' % (c, d))
+    R.ok(A, 'datas sugeridas: turno previsto na escala, a partir de hoje+' + str(cfg.get('antec')) + ' dia(s), efetivo mínimo (' + str(cfg.get('minDia')) + '/dia, ' + str(cfg.get('minTurno')) + '/turno) preservado', '[]', json.dumps(prob))
+    # 7) WhatsApp
+    num = rep.get('numero') or ''
+    precisa = [l for l in L if l['st'] != 'ok']
+    if num:
+        pref = 'https://wa.me/' + num + '?text='
+        from urllib.parse import unquote
+        R.ok(A, 'link do WhatsApp (https://wa.me/<número>?text=) em todo militar que precisa', '[]', bad(lambda l: l['st'] == 'ok' or (l['wpp'].startswith(pref) and unquote(l['wpp'][len(pref):]).startswith('Sargento Trindade, sou o ') and 'Solicito avaliar reposição de folga em ' in unquote(l['wpp']))))
+        R.ok(A, 'botões da tabela = links do cálculo', sorted(l['wpp'] for l in precisa), sorted(rep.get('tabela_hrefs') or []))
+        pe = rep.get('pessoal')
+        if pe:
+            esp = next(l['wpp'] for l in L if l['ordem'] == pe['ordem'])
+            R.ok(A, 'aba pessoal: botão do WhatsApp com o texto do próprio militar', esp, pe['href'])
+            R.ok(A, 'aba pessoal: mostra só os dados do militar escolhido', True, bool(pe['so_ele']))
+    else:
+        R.ok(A, 'sem número: botões desabilitados ("número em configuração")', len(precisa), sum(1 for x in rep.get('tabela_desab') or [] if x['off'] and 'número em configuração' in x['txt']))
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--planilhas'); ap.add_argument('--site', default=SITE); ap.add_argument('--exec', default=EXEC)
     ap.add_argument('--atualizar', action='store_true'); ap.add_argument('--saida', default='/workspace/painel/conferencia'); ap.add_argument('--sem-site', action='store_true')
@@ -211,6 +353,8 @@ def main():
             R.ok('Escala', 'militares na grade da escala (servidor x site)', len(esperados), len(nomes_site))
             R.ok('Escala', 'nenhuma linha de efetivo/total/legenda tratada como militar', '[]',
                  json.dumps([n for n in nomes_site if re.match(r'(?i)^(EFETIVO|TOTAL|SUBTOTAL|LEGENDA|HOR[ÁA]RIO|OBSERVA|RESUMO)', n)], ensure_ascii=False))
+            try: conferir_reposicao(R, ler_reposicao(a.site), raw)
+            except Exception as e: R.ok('Reposição de folga (v4.5.2)', 'ler o card de reposição', 'ok', 'erro: ' + str(e)[:150])
             f = S['faixa'] or {}
             R.ok('Site', 'faixa REDS visível', True, bool(f.get('visivel')))
             if uc: R.ok('Site', 'faixa REDS mostra a data conferida', uc[8:10] + '/' + uc[5:7], (re.search(r'conferido até (\d\d/\d\d)', f.get('txt', '')) or [None, '—'])[1])
