@@ -89,13 +89,39 @@ def ler_reposicao(url):
         if not pg.evaluate("()=>!!(window.PA&&PA.rep&&PA.rep.carregar)"):
             b.close(); return out
         out['versao_ok'] = True
-        # destaque da tela inicial (antes de sair da home)
+        # quadro Reposição de folga na seção Pessoal (v4.5.6: bloco do topo removido)
         try:
-            pg.wait_for_timeout(800)
-            out['destaque_txt'] = pg.evaluate("()=>((document.getElementById('destaque-repo')||{}).innerText||'')")
-            out['destaque_tem_sel'] = pg.evaluate("()=>!!document.getElementById('sel-mil-home')")
+            pg.wait_for_function("()=>{const el=document.querySelector(\"[data-draw='m-repo']\");const t=el&&String(el.textContent||'').trim();return !!(t&&t!=='—'&&/^\\d+$/.test(t))}", timeout=170000)
         except Exception:
-            out['destaque_txt'] = ''; out['destaque_tem_sel'] = False
+            pass
+        try:
+            out['home_repo'] = pg.evaluate("""()=>{
+              const n=document.querySelector(\"[data-draw='m-repo']\");
+              const b=n&&n.closest('.mcard');
+              return {
+                presente:!!b,
+                txt:(b&&b.innerText)||'',
+                n:(n&&String(n.textContent||'').trim())||'',
+                ir:(b&&b.getAttribute('data-ir'))||''
+              };
+            }""")
+            out['destaque_presente'] = pg.evaluate("()=>!!document.getElementById('destaque-repo')")
+            out['destaque_txt'] = ''
+        except Exception:
+            out['home_repo'] = {}; out['destaque_presente'] = None; out['destaque_txt'] = ''
+        # clique no quadro deve abrir Situação individual com seletor e card de saldo
+        try:
+            pg.evaluate("()=>{const n=document.querySelector(\"[data-draw='m-repo']\");const b=n&&n.closest('.mcard');if(b)b.click()}")
+            pg.wait_for_timeout(1200)
+            out['clique_abre_situacao'] = pg.evaluate("""()=>{
+              const pane=document.querySelector(\"[data-pane='situacao']\")||document.getElementById('situacao');
+              const vis=!!(pane&&!pane.hidden);
+              const sel=document.getElementById('sel-mil');
+              const card=document.querySelector('.repo-pessoal');
+              return vis&&!!sel&&!!card;
+            }""")
+        except Exception:
+            out['clique_abre_situacao'] = False
         pg.evaluate("()=>{const x=document.querySelector(\"[data-abrir='carga']\");if(x)x.click()}"); pg.wait_for_timeout(1200)
         pg.evaluate("()=>{const t=document.querySelector(\"button.tab[data-tab='carga']\");if(t)t.click()}")
         pg.wait_for_function("()=>document.querySelector('#repo-folga table')", timeout=170000)
@@ -218,8 +244,8 @@ def conferir_reposicao(R, rep, raw):
         if re.search(r'(?i)\b\d{1,2}/\d{2}\s*\((dom|seg|ter|qua|qui|sex|s[áa]b)\)', t):
             return True
         return False
-    vis = ' '.join([str(rep.get('geral_txt') or ''), str((rep.get('pessoal') or {}).get('txt') or ''), str(rep.get('destaque_txt') or '')])
-    R.ok(A, 'card geral, aba pessoal e destaque não exibem quantidade de dias nem datas de reposição', False, tem_data_ou_dias(vis))
+    vis = ' '.join([str(rep.get('geral_txt') or ''), str((rep.get('pessoal') or {}).get('txt') or ''), str((rep.get('home_repo') or {}).get('txt') or '')])
+    R.ok(A, 'card geral, aba pessoal e quadro da inicial não exibem quantidade de dias nem datas de reposição', False, tem_data_ou_dias(vis))
     heads = ' | '.join(rep.get('geral_headers') or [])
     R.ok(A, 'tabela sem colunas de datas ou de quantidade de turnos sugeridos', False, bool(re.search(r'(?i)datas? poss[ií]veis|reposição sugerida', heads)))
     # 7) WhatsApp — pede reposição até o fim do trimestre, sem citar quantidade de dias
@@ -255,7 +281,17 @@ def conferir_reposicao(R, rep, raw):
         R.ok(A, 'card geral: um saldo visível para cada militar da tabela', len(L), len(saldos))
         R.ok(A, 'card geral: saldos no formato brasileiro (ex.: +30,6 h acumuladas)', True, all(re.search(r'[+\u2212\-]?(?:\d{1,3},\d|\d+) h', x or '') for x in saldos) if saldos else False)
         R.ok(A, 'card geral: horas do mês (160 h) e trimestre (480 h) visíveis', True, ('160 h' in (rep.get('geral_txt') or '') and '480 h' in (rep.get('geral_txt') or '')))
-        R.ok(A, 'destaque da tela inicial presente, com seletor de militar', True, bool(rep.get('destaque_tem_sel')) and 'Minhas horas e reposição de folga' in (rep.get('destaque_txt') or ''))
+        hr = rep.get('home_repo') or {}
+        hr_txt = (hr.get('txt') or '').lower()
+        R.ok(A, 'quadro Reposição de folga na seção Pessoal da tela inicial', True, bool(hr.get('presente')) and 'reposição de folga' in hr_txt and 'com reposição disponível' in hr_txt and hr.get('ir')=='situacao')
+        n_repor = sum(1 for l in L if l.get('st')=='repor')
+        try:
+            n_quadro = int(str(hr.get('n') or '').strip())
+        except Exception:
+            n_quadro = None
+        R.ok(A, 'número do quadro = militares com reposição disponível', n_repor, n_quadro)
+        R.ok(A, 'bloco grande do topo (destaque-repo) ausente', False, bool(rep.get('destaque_presente')))
+        R.ok(A, 'toque no quadro abre Situação individual com seletor e card de saldo', True, bool(rep.get('clique_abre_situacao')))
         R.ok(A, 'trimestre civil informado no card (out–dez em dezembro)', True, 'out–dez' in (rep.get('geral_txt') or '') or 'out-dez' in (rep.get('geral_txt') or ''))
         R.ok(A, 'mês anterior no mesmo trimestre que o mês corrente (dezembro: novembro entra)', True, bool(rep.get('res', {}).get('antMesmo', True)))
     else:
@@ -359,10 +395,44 @@ def main():
         R.ok('Visita A20001 (regra 27/11)', 'REDS com visita A20001 devida: dimensão x aba CRIMES E VISITAS (indicação)', json.dumps(devidas), json.dumps(indic))
         a20001 = sorted(r['Nº REDS'] for r in reg if norm(r.get('MUNICÍPIO')) == 'AGUA BOA' and norm(r.get('CÓDIGO')) == 'A20001')
         if P['METAS'] is not None:
-            lcv = [r for r in P['METAS'] if r.get('SIGLA', '').strip().upper() == 'CV']
-            if lcv:
-                R.ok('Visita A20001 (regra 27/11)', 'METAS CV (última linha): META = visitas devidas', str(len(devidas)), str(col(lcv[-1], 'META')).strip())
-                R.ok('Visita A20001 (regra 27/11)', 'METAS CV (última linha): REALIZADO = qualquer A20001 do mês', str(len(a20001)), str(col(lcv[-1], 'REALIZADO')).strip())
+            # A aba METAS guarda várias linhas da sigla CV (histórica, operacional 27/11 e oficial P3/VTCV),
+            # e as linhas antigas são preservadas. A conferência lê pelo nome do indicador e pela
+            # DATA DE REFERÊNCIA mais recente — nunca pela posição (última linha). O painel exibe a
+            # última linha (oficial P3); a regra operacional de 27/11 fica na linha cujo indicador
+            # cita "regra de 27/11".
+            def _linhas_cv(pred):
+                xs = [r for r in P['METAS'] if r.get('SIGLA', '').strip().upper() == 'CV' and pred(r)]
+                if not xs: return None
+                datas = [(dbr(col(r, 'DATA DE REFERÊNCIA', 'DATA DE REFERENCIA')) or '', r) for r in xs]
+                melhor = max(d for d, _ in datas)
+                cand = [r for d, r in datas if d == melhor]
+                return cand[0] if len(cand) == 1 else cand
+            def _pred_2711(r):
+                ind = norm(r.get('INDICADOR', ''))
+                return 'REGRA DE 27/11' in ind or 'REGRA DE 27 11' in ind or '27/11/2026' in ind
+            def _pred_p3(r):
+                ind = norm(r.get('INDICADOR', ''))
+                return 'OFICIAL P3' in ind or 'VTCV' in ind
+            op = _linhas_cv(_pred_2711)
+            if op is None:
+                R.ok('Visita A20001 (regra 27/11)', 'linha METAS CV da regra de 27/11 (pelo nome do indicador)', 'presente', 'ausente')
+            else:
+                if isinstance(op, list):
+                    metas_v = {str(col(r, 'META')).strip() for r in op}
+                    reais_v = {str(col(r, 'REALIZADO')).strip() for r in op}
+                    if len(metas_v) != 1 or len(reais_v) != 1:
+                        R.ok('Visita A20001 (regra 27/11)', 'linhas METAS CV da regra de 27/11 na mesma data de referência com os mesmos META e REALIZADO', 'iguais', 'META %s REALIZADO %s' % (sorted(metas_v), sorted(reais_v)))
+                        op = op[0]
+                    else:
+                        op = op[0]
+                dt = dbr(col(op, 'DATA DE REFERÊNCIA', 'DATA DE REFERENCIA')) or '?'
+                R.ok('Visita A20001 (regra 27/11)', f'METAS CV (linha "regra de 27/11", referência {dt}): META = visitas devidas', str(len(devidas)), str(col(op, 'META')).strip())
+                R.ok('Visita A20001 (regra 27/11)', f'METAS CV (linha "regra de 27/11", referência {dt}): REALIZADO = qualquer A20001 do mês', str(len(a20001)), str(col(op, 'REALIZADO')).strip())
+            p3 = _linhas_cv(_pred_p3)
+            if p3 is not None:
+                if isinstance(p3, list): p3 = p3[0]
+                dt3 = dbr(col(p3, 'DATA DE REFERÊNCIA', 'DATA DE REFERENCIA')) or '?'
+                R.ok('Visita A20001 (oficial P3/VTCV)', f'METAS CV (linha oficial P3, referência {dt3}): REALIZADO = qualquer A20001 do mês', str(len(a20001)), str(col(p3, 'REALIZADO')).strip())
         if P['METAS'] is not None:
             if sem_reds or P['METAS'] is None:
                 if sem_reds:
