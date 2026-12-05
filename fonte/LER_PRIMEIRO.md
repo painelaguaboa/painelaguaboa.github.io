@@ -1,4 +1,8 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.5.7 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.5.8 oficial)
+
+## v4.5.8 (05/12/2026)
+Rotina das 9h (horário de Brasília), depois da conferência automática OK 100% (89 verificações) com as planilhas de dezembro atualizadas até 04/12. Melhoria de uso (análise de UX A3, 26/11): nos cards da tela inicial, um selo e a faixa lateral mostram a situação — Alerta, Atenção ou Em dia — a partir dos números e das regras já existentes (projeção acima do limite, indicadores abaixo da meta, visitas pendentes, coletes em alerta, conferência da intendência, reposição disponível, divergência de abastecimento, óleo/MP das viaturas). Os números e as regras de cálculo não mudam. A Palio 25651 continua fora dos cards de viaturas. Só front-end; servidor sem mudança (`_v` 4.39). Cache `pa_v458_` (teste `pa_v458t_`). Código: `parts/addon_v458.js` e `parts/addon_v458.css`. Teste: https://painelaguaboa.github.io/teste-v458/. Backup da v4.5.7 em `backup/index_v457_antes_v458.html`. Da lista de UX já foram feitos A4 (v4.4.7), M2 (v4.4.8) e A3 (v4.5.8). A1 depende de decisão do Matheus; A2 conflita em parte com a faixa do REDS sempre visível (v4.4.4).
+
 
 ## v4.5.7 (03/12/2026)
 Pedido do Matheus (03/12/2026): a Palio 25651 não é mais utilizada pelo Destacamento. Os cards de viaturas (odômetro, carta situacional e o gráfico de uso) deixam de exibi-la. O nome "Duster 38539" passa a aparecer no lugar do prefixo cru, e ela entra no rodízio visual no lugar da 25651. Os registros históricos de turno e de abastecimento da 25651 não são apagados. Função `PA.vtrFora`. A carta situacional de 27/11 já não trazia a 25651 no bloco de Água Boa (estava na aba EM14RPM, estocada para alienação).
