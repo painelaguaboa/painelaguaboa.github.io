@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.7 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.5.8 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.7 (03/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.7-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.8 (05/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.8-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -37,7 +37,7 @@ opd = open(os.path.join(D, 'dados', 'opdiarias_2026-11.json'), encoding='utf-8')
 cfg = open(os.path.join(D, 'parts', 'config_head.js'), encoding='utf-8').read()
 # v4.4.5: regra do Matheus (27/11) — planilhas são a única fonte; nenhum dado de teste embutido (PA_OPD_TESTE e PA_REDS_CONF_TESTE removidos)
 rep("<base target=\"_top\">", "<script>\n" + cfg + "\nwindow.PA_GEO=" + geo + ";\n</script>\n<base target=\"_top\">")
-css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read()
+css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.css'), encoding='utf-8').read()
 rep("\n</style>\n</head>", "\n" + css + "\n</style>\n</head>")
 
 # ---------- tela inicial reorganizada ----------
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.7</strong> — 03/12/2026 (horário de Brasília). A Palio 25651 saiu dos cards de viaturas (não é mais utilizada pelo Destacamento). A Duster 38539 entra no rodízio com nome certo.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.8</strong> — 05/12/2026 (horário de Brasília). Melhoria de uso (análise de UX A3, 26/11): os cards da tela inicial ganham selo e faixa de situação (Alerta, Atenção ou Em dia), sem mudar números nem regras de cálculo. A Palio 25651 continua fora dos cards de viaturas.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -310,7 +310,7 @@ addon += '\n' + open(os.path.join(D, 'parts', 'addon_v440.js'), encoding='utf-8'
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v442.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v443.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v452.js'), encoding='utf-8').read()
-addon += '\n' + open(os.path.join(D, 'parts', 'addon_v453.js'), encoding='utf-8').read()
+addon += '\n' + open(os.path.join(D, 'parts', 'addon_v453.js'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.js'), encoding='utf-8').read()
 rep("p.textContent='Totais do mapa carga, sem numeração, patrimônio ou carga nominal. Quantidades individuais por militar não são exibidas neste painel, que é de acesso público.';", "p.textContent='Totais do mapa carga. A relação do material e o card Informações de Militares mostram a carga nominal (arma, colete e munição), com patrimônio e número de série. O número da CNH, o CPF, o telefone e o endereço não são exibidos.';")
 rep("<script>\n/* Inicialização (v4.3.1", "<script>\n" + addon + "\n</script>\n<script>\n/* Inicialização (v4.3.1")
 # ---------- v4.4.3 (26/11/2026): correções N1–N7, DSP como serviço, REDS conferido ----------
@@ -497,8 +497,8 @@ rep("  <div class='card mt' id='resumo-militar'>",
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v457t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v457t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v458t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v458t_dados_/")
 
 OUT = D
 
@@ -561,20 +561,20 @@ rep("el.replaceChildren();const d=dash.data('odo_atual');if(d.status!=='ok'||!d.
 
 # cards da carta, gráfico de uso, lista de custos e atalho da inicial também ignoram a 25651
 rep("ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).filter(v=>/^[0-9]{5}$/.test(v))])].filter(v=>v!=='28305');",
-    "ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).filter(v=>/^[0-9]{5}$/.test(v))])].filter(v=>v!=='28305'&&!PA.vtrFora(v));")
+    "ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).filter(v=>/^[0-9]{5}$/.test(v))])].filter(v=>v!=='28305'&&!PA.vtrFora(v));", 2)
 rep("(c.itens||[]).forEach(raw=>{",
     "(c.itens||[]).filter(raw=>!PA.vtrFora((raw&&(raw.prefixo||raw.nome||raw.viatura))||'')).forEach(raw=>{")
 
 if os.environ.get('OFICIAL') == '1':
-    # ---------- build OFICIAL v4.4.5 (sem marcas de teste, sem dados estáticos) ----------
+    # ---------- build OFICIAL v4.5.8 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.7 (03/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.7-teste", "Painel v4.5.7")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.8 (05/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.5.8-teste", "Painel v4.5.8")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v457t_dados_", "pa_v457_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.7")
+    s = s.replace("pa_v458t_dados_", "pa_v458_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.8")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

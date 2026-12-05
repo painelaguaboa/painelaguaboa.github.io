@@ -1,0 +1,14 @@
+/* v4.5.8 (05/12/2026) — análise de UX A3 (26/11): selo de situação nos cards da home.
+   Só apresentação (faixa lateral e selo). Números e regras de cálculo não mudam. */
+.pa #inicio.home-padrao .mcard .mv{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;width:100%}
+.pa #inicio.home-padrao .mcard .sit-selo{
+  display:inline-block;flex:0 0 auto;margin:0;padding:3px 8px;
+  font-family:var(--font-sans);font-size:13px;font-weight:700;line-height:1.2;
+  letter-spacing:.04em;text-transform:uppercase;border-radius:0
+}
+.pa #inicio.home-padrao .mcard[data-sit="alerta"]{border-left-color:#8B1E3F}
+.pa #inicio.home-padrao .mcard[data-sit="alerta"] .sit-selo{background:#8B1E3F;color:#fff}
+.pa #inicio.home-padrao .mcard[data-sit="atencao"]{border-left-color:#8A5A00}
+.pa #inicio.home-padrao .mcard[data-sit="atencao"] .sit-selo{background:#8A5A00;color:#fff}
+.pa #inicio.home-padrao .mcard[data-sit="ok"]{border-left-color:#1F5C3A}
+.pa #inicio.home-padrao .mcard[data-sit="ok"] .sit-selo{background:#1F5C3A;color:#fff}
