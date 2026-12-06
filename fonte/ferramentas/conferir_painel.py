@@ -150,7 +150,7 @@ def ler_reposicao(url):
                               'status': pg.evaluate("()=>(document.querySelector('[data-draw=repo-pessoal] .rep-st')||{}).textContent||''"),
                               'txt': pg.evaluate("()=>((document.querySelector('[data-draw=repo-pessoal]')||{}).innerText||'')"),
                               'saldo': pg.evaluate("()=>(document.querySelector('[data-draw=repo-pessoal] .rep-hora-num')||{}).textContent||''"),
-                              'so_ele': pg.evaluate("(n)=>{const t=document.querySelector('[data-draw=repo-pessoal]').textContent;return t.indexOf(n)<0}", nome)}
+                              'so_ele': pg.evaluate("(n)=>{const t=document.querySelector('[data-draw=repo-pessoal]').textContent;/* v4.6.0: 'Sgt Trindade' é quem autoriza a reposição e aparece nos textos de orientação; só vale o nome dos demais militares */const outros=dash.data('resumo').data.map(x=>x.militar).filter(m=>m!==n&&m!=='Sgt Trindade');return outros.every(m=>t.indexOf(m)<0)}", nome)}
         # meses anteriores em páginas novas (sem quadro oculto)
         out['meses'] = {}
         base = url.split('?')[0]
