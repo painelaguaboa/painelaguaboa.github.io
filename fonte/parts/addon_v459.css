@@ -1,0 +1,19 @@
+/* v4.5.9 (06/12/2026) — análise de UX M3 (26/11): contraste WCAG AA.
+   Só apresentação. Números e regras de cálculo não mudam.
+   O cáqui Tiradentes oficial (#a08f63) permanece em faixas, bordas e fundos.
+   No texto do cabeçalho preto (#373435), o #a08f63 dá contraste 3,87:1 (mínimo AA: 4,5:1).
+   Passa a valer a tonalidade oficial de 40% (#d1c9b5, já usada no MIV), com 7,47:1.
+   Textos de apoio passam de 12 px / 12,5 px para 13 px. */
+.pa .banner .inst,
+.pa #topo .banner-txt .inst{
+  color:var(--pmmg-caqui-40,#d1c9b5);
+  font-size:13px
+}
+#topo .banner-txt .inst:last-child{font-size:13px}
+.pa .callg{font-size:13px}
+.sdia .d small{font-size:13px}
+.pa .pr-card .pk span{font-size:13px}
+.pa .cr-g-sub{font-size:13px}
+.pa #inicio.home-padrao .mcard .md{font-size:13px}
+.pa-reds-tipo{font-size:13px}
+.hturno .hor{font-size:13px}
