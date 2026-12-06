@@ -61,3 +61,42 @@ window.PA_REP_MIN_EFETIVO_DIA=4;   /* efetivo mínimo por dia depois da reposiç
 window.PA_REP_MIN_TURNO=2;         /* militares mínimos em cada turno/guarnição */
 window.PA_REP_ANTECEDENCIA_DIAS=2; /* só sugere datas a partir de hoje + N dias */
 window.PA_REP_HORAS_TURNO=10.5;    /* turno de 10 h + 30 min de pré-turno, usado quando não há turno futuro para medir */
+
+/* ===== v4.6.0 (06/12/2026) — Carga horária: curso e afastamentos lidos da LEGENDA da escala (planilha) =====
+   Regras do Matheus (06/12/2026): (1) curso (ex.: Curso de Patrulha Rural, legenda "C. PATRULHA RURAL") conta como serviço cumprido,
+   40 h por semana de curso (8 h por dia de curso, no máximo 40 h na mesma semana, de segunda a domingo);
+   (2) licença, férias, dispensa e afastamentos equivalentes são abatidos das horas devidas, na proporção dos dias.
+   Quem é curso e quem é afastamento sai da LEGENDA da planilha (descrição do código); as listas abaixo só servem de reserva
+   quando a legenda não estiver na escala do mês. Nenhum militar é citado no código. */
+window.PA_CURSO_H_DIA=8;            /* horas por dia de curso (40 h ÷ 5 dias) */
+window.PA_CURSO_H_SEMANA=40;        /* teto de horas de curso na mesma semana (seg–dom) */
+window.PA_COD_CURSO=['CPR'];        /* reserva: códigos de curso quando a legenda não existir */
+window.PA_COD_AFAST=['FÉRIAS','FERIAS','L','DP','LTS','LP','TC','CFS']; /* reserva: códigos de afastamento (TC = TCAF/TPB; CFS = TAF do curso de formação) */
+window.paLegDesc=function(){try{
+  var e=(window.PA&&PA.raw&&PA.raw.escala);var v=Array.isArray(e)?e:((e&&e.values)||[]);
+  var sig=v.length+'|'+String((e&&e.ym)||'')+'|'+JSON.stringify(v.slice(-30));
+  if(window.__paLdSig===sig&&window.__paLd)return window.__paLd;
+  var out={},i0=-1,i;
+  for(i=0;i<v.length;i++){if(/^LEGENDA$/i.test(String((v[i]||[])[0]||'').trim())){i0=i;break}}
+  if(i0>=0)for(i=i0+1;i<v.length;i++){var r=v[i]||[];var c=String(r[0]||'').trim();if(!c)break;out[c.toUpperCase()]=String(r[1]||'').trim()}
+  window.__paLdSig=sig;window.__paLd=out;return out}catch(x){return {}}};
+window.paEhCurso=function(c){var u=String(c==null?'':c).trim().toUpperCase();if(!u||u==='F'||u==='RH')return false;
+  var d=window.paLegDesc()[u];
+  if(d)return /^C\.\s|\bCURSO\b|\bEST[ÁA]GIO\b|CAPACITA[ÇC]/i.test(d);
+  return (window.PA_COD_CURSO||[]).indexOf(u)>=0};
+window.paEhAfast=function(c){var u=String(c==null?'':c).trim().toUpperCase();if(!u||u==='F'||u==='RH'||window.paEhCurso(u))return false;
+  var d=window.paLegDesc()[u];
+  if(d&&/f[ée]rias|licen[çc]a|dispensa|afastamento|\bluto\b|n[úu]pcias|paternidade|maternidade|atestado|m[ée]dic|\bTCAF\b|\bTPB\b|\bTAF\b/i.test(d))return true;
+  return (window.PA_COD_AFAST||[]).indexOf(u)>=0};
+/* tipo do afastamento, para o texto "N dias de férias / licença / dispensa / outros" */
+window.paTipoAfast=function(c){var u=String(c==null?'':c).trim().toUpperCase();var d=(window.paLegDesc()[u]||'');
+  if(u==='FÉRIAS'||u==='FERIAS'||/f[ée]rias/i.test(d))return 'ferias';
+  if(u==='L'||/licen[çc]a/i.test(d))return 'licenca';
+  if(u==='DP'||/dispensa/i.test(d))return 'dispensa';
+  return 'outros'};
+/* teto semanal do curso: soma as horas de curso de cada militar por semana (segunda a domingo) e limita a PA_CURSO_H_SEMANA */
+window.paCapCurso=function(rows){try{var cap=+window.PA_CURSO_H_SEMANA>0?+window.PA_CURSO_H_SEMANA:40,by={};
+  rows.forEach(function(g){if(!(g.situacao==='Curso'||(g.situacao==='Previsto'&&window.paEhCurso(g.codigo))))return;
+    var dow=(new Date(Date.UTC(PA.M.ano,PA.M.mes-1,g.dia)).getUTCDay()+6)%7;var k=g.chave+'|'+(g.dia-dow);(by[k]=by[k]||[]).push(g)});
+  Object.keys(by).forEach(function(k){var tot=0;by[k].sort(function(a,b){return a.dia-b.dia}).forEach(function(g){var h=g.horas_turno,ok=Math.max(0,Math.min(h,cap-tot));tot+=ok;
+    if(ok<h){g.horas_turno=ok;g.horas_escala=ok;if(g.situacao==='Curso')g.horas_reais=ok}})})}catch(e){}return rows};

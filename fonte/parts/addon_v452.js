@@ -19,6 +19,7 @@ const CFG=()=>({lim10:+window.PA_REP_LIMITE_ACUMULO||10,mes:+window.PA_REP_LIMIT
   antec:window.PA_REP_ANTECEDENCIA_DIAS!=null?+window.PA_REP_ANTECEDENCIA_DIAS:2,hturno:+window.PA_REP_HORAS_TURNO||10.5});
 const r1=v=>Math.round(v*10)/10;
 const fmt=(v,p=1)=>PA.fmtN(Math.abs(v)<0.05?0:v,p);
+const fl=v=>fmt(v,Number.isInteger(Math.round(v*10)/10)?0:1); /* horas devidas: inteiro quando exato (160), uma casa quando há dias abatidos */
 const fmtS=(v,p=1)=>(v>0.049?'+':'')+fmt(v,p);
 const ymAdd=(ym,k)=>{const a=+ym.slice(0,4),m=+ym.slice(5,7);const t=a*12+(m-1)+k;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')};
 const ymTxt=ym=>MESES[+ym.slice(5,7)-1]+'/'+ym.slice(0,4);
@@ -41,17 +42,17 @@ const MEM={};
 function lerMes(ym){
   if(MEM[ym])return MEM[ym];
   MEM[ym]=new Promise(res=>{
-    try{const c=JSON.parse(sessionStorage.getItem('pa_rep_'+ym)||'null');if(c&&c.v&&Date.now()-c.t<600000){res(c.v);return}}catch(e){}
+    try{const c=JSON.parse(sessionStorage.getItem('pa_rep2_'+ym)||'null');if(c&&c.v&&Date.now()-c.t<600000){res(c.v);return}}catch(e){}
     try{Object.keys(localStorage).filter(k=>new RegExp('^pa_v[0-9]+t?_dados_'+ym+'$').test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
     const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='Leitura de '+ymTxt(ym);
     f.style.cssText='position:fixed;left:-9999px;top:0;width:1024px;height:700px;border:0;visibility:hidden';
     const t0=Date.now();let fim=false,iv=null;
-    const acabar=(v,guardar)=>{if(fim)return;fim=true;clearInterval(iv);try{f.remove()}catch(e){}if(guardar){try{sessionStorage.setItem('pa_rep_'+ym,JSON.stringify({t:Date.now(),v}))}catch(e){}}res(v)};
+    const acabar=(v,guardar)=>{if(fim)return;fim=true;clearInterval(iv);try{f.remove()}catch(e){}if(guardar){try{sessionStorage.setItem('pa_rep2_'+ym,JSON.stringify({t:Date.now(),v}))}catch(e){}}res(v)};
     iv=setInterval(()=>{
       try{const w=f.contentWindow;
         if(w&&w.dash&&w.dash.pronto&&w.dash.pronto()&&w.PA&&w.PA.M&&w.PA.M.ym===ym){
           const r=w.dash.data('resumo');const av=w.document.getElementById('aviso-mes');const aviso=av&&!av.hidden?String(av.textContent||''):'';
-          const rows=r.status==='ok'&&Array.isArray(r.data)?r.data.map(x=>({ordem:x.ordem,horas_reais:x.horas_reais,limite:x.limite,saldo:x.saldo,saldo_completo:x.saldo_completo,sem_registro:x.sem_registro,horas_pendentes:x.horas_pendentes,dias_afastado:x.dias_afastado,rh:x.rh})):[];
+          const rows=r.status==='ok'&&Array.isArray(r.data)?r.data.map(x=>({ordem:x.ordem,militar:x.militar,horas_reais:x.horas_reais,horas_escala:x.horas_escala,limite:x.limite,projecao:x.projecao,saldo:x.saldo,saldo_completo:x.saldo_completo,sem_registro:x.sem_registro,horas_pendentes:x.horas_pendentes,dias_afastado:x.dias_afastado,dias_ferias:x.dias_ferias,dias_licenca:x.dias_licenca,dias_dispensa:x.dias_dispensa,dias_outros_afast:x.dias_outros_afast,dias_curso:x.dias_curso,horas_curso:x.horas_curso,dias_mes:x.dias_mes,fora_escala:x.fora_escala,rh:x.rh})):[];
           acabar({ym,ok:rows.length>0,rows,aviso},true);return}
       }catch(e){}
       if(Date.now()-t0>150000)acabar({ym,ok:false,rows:[],aviso:'Tempo esgotado na leitura do mês.'},false)},700);
@@ -60,6 +61,7 @@ function lerMes(ym){
   return MEM[ym];
 }
 const ST={estado:'idle',meses:{},p:null};
+PA.rep.ler=lerMes;PA.rep.estadoMes=()=>ST;
 PA.rep.mesesNecessarios=function(){const cur=PA.M&&PA.M.ym;if(!cur)return [];const m=+cur.slice(5,7);const q0=Math.floor((m-1)/3)*3+1;const out=[ymAdd(cur,-1)];
   for(let k=q0;k<m;k++){const ym=cur.slice(0,4)+'-'+String(k).padStart(2,'0');if(out.indexOf(ym)<0)out.push(ym)}return out};
 PA.rep.carregar=function(){
@@ -68,7 +70,7 @@ PA.rep.carregar=function(){
   ST.p=Promise.all(L.map(lerMes)).then(v=>{L.forEach((ym,i)=>{ST.meses[ym]=v[i]});ST.estado='pronto';redesenhar()}).catch(()=>{ST.estado='erro';redesenhar()});
   return ST.p};
 
-function redesenhar(){try{dash.draw('repo-geral');dash.draw('repo-pessoal');dash.draw('repo-destaque')}catch(e){}}
+function redesenhar(){try{dash.draw('repo-geral');dash.draw('repo-pessoal');dash.draw('repo-destaque');dash.draw('m-repo')}catch(e){}}
 
 /* ---------- cálculo ---------- */
 PA.rep.calcular=function(){
@@ -140,8 +142,8 @@ function blocoHoras(l,k){
   grande.appendChild(E('span','rep-hora-leg','Saldo de '+ymTxt(k.ant)));
   box.appendChild(grande);
   const pares=E('div','rep-hora-pares');
-  const m=E('div','rep-hora-par');m.append(E('div','rep-hora-v',l.hCur==null?'—':fmt(l.hCur)+' h de '+fmt(k.cfg.mes,0)+' h'),E('div','rep-hora-l','Horas trabalhadas no mês'));pares.appendChild(m);
-  const t=E('div','rep-hora-par'+(l.tri_s>0?' warn':''));t.append(E('div','rep-hora-v',fmt(l.tri_h)+' h de '+fmt(k.cfg.tri,0)+' h'),E('div','rep-hora-l','Acumulado do trimestre '+k.triRot));pares.appendChild(t);
+  const m=E('div','rep-hora-par');m.append(E('div','rep-hora-v',l.hCur==null?'—':fmt(l.hCur)+' h de '+fl(l.lim)+' h'),E('div','rep-hora-l','Horas trabalhadas no mês · devidas: '+fmt(k.cfg.mes,0)+' h menos os dias de férias, licença e dispensa'));pares.appendChild(m);
+  const t=E('div','rep-hora-par'+(l.tri_s>0?' warn':''));t.append(E('div','rep-hora-v',fmt(l.tri_h)+' h de '+fl(l.tri_l)+' h'),E('div','rep-hora-l','Acumulado do trimestre '+k.triRot+' · devidas: '+fmt(k.cfg.tri,0)+' h menos os dias abatidos'));pares.appendChild(t);
   box.appendChild(pares);
   if(!l.antMesmo&&l.A!=null)box.appendChild(E('p','rep-aviso','O saldo de '+ymTxt(k.ant)+' pertence a outro trimestre e não passa para '+k.triRot+'.'));
   return box;
@@ -186,14 +188,14 @@ dash.draw('repo-geral',el=>{
   const parc=k.linhas.some(l=>l.tri_faltam.length);
   if(parc){const m=[...new Set(k.linhas.flatMap(l=>l.tri_faltam))].map(ymTxt).join(', ');el.appendChild(E('p','rep-aviso','Trimestre parcial: sem dados de '+m+' (escala não localizada). A soma considera só os meses lidos.'))}
   const tw=E('div','tw'),t=E('table','cards rep-tab');
-  const H=['Militar','Saldo de '+ant,'Horas trabalhadas no mês / '+fmt(k.cfg.mes,0)+' h','Acumulado do trimestre / '+fmt(k.cfg.tri,0)+' h','Situação','WhatsApp'];
+  const H=['Militar','Saldo de '+ant,'Horas trabalhadas no mês / '+fmt(k.cfg.mes,0)+' h (menos afastamentos)','Acumulado do trimestre / '+fmt(k.cfg.tri,0)+' h (menos afastamentos)','Situação','WhatsApp'];
   const th=E('thead'),trh=E('tr');H.forEach(h=>trh.appendChild(E('th',null,h)));th.appendChild(trh);t.appendChild(th);
   const tb=E('tbody');
   k.linhas.forEach(l=>{const tr=E('tr','rep-l-'+l.st);const cel=(i,n)=>{const td=E('td',n?'n':null);td.setAttribute('data-label',H[i]);return td};
     let td=cel(0);td.textContent=l.militar+(l.sem_reg_ant?' – '+l.sem_reg_ant+(l.sem_reg_ant===1?' turno sem registro':' turnos sem registro')+' em '+ant:'');tr.appendChild(td);
     td=cel(1);const g=E('div','rep-hora-grande peq'+(l.A!=null&&l.A>k.cfg.lim10?' bad':l.A!=null&&l.A>0?' warn':''));g.appendChild(E('span','rep-hora-num',l.A==null?'—':fmtAcum(l.A)));td.appendChild(g);tr.appendChild(td);
-    td=cel(2,1);td.textContent=l.hCur==null?'—':fmt(l.hCur)+' h de '+fmt(k.cfg.mes,0)+' h';tr.appendChild(td);
-    td=cel(3,1);td.textContent=fmt(l.tri_h)+' h de '+fmt(k.cfg.tri,0)+' h'+(l.tri_faltam.length?' (parcial)':'');if(l.tri_s>0)td.classList.add('warn');tr.appendChild(td);
+    td=cel(2,1);td.textContent=l.hCur==null?'—':fmt(l.hCur)+' h de '+fl(l.lim)+' h';tr.appendChild(td);
+    td=cel(3,1);td.textContent=fmt(l.tri_h)+' h de '+fl(l.tri_l)+' h'+(l.tri_faltam.length?' (parcial)':'');if(l.tri_s>0)td.classList.add('warn');tr.appendChild(td);
     td=cel(4);td.appendChild(badge(l.st));if(l.st!=='ok')td.appendChild(E('div','rep-st-msg',stMsg(l,k)));tr.appendChild(td);
     td=cel(5);if(l.st==='ok')td.textContent='—';else td.appendChild(botao(l,k,true));tr.appendChild(td);
     tb.appendChild(tr)});
@@ -228,6 +230,14 @@ dash.draw('repo-destaque',el=>{
   const l=k.linhas.find(x=>x.militar===PA.selMil);if(!l){el.appendChild(E('p','rep-nota','—'));return}
   const topo=E('div','rep-topo rep-b-'+l.st);topo.appendChild(badge(l.st));topo.appendChild(E('span','rep-msg',stMsg(l,k)));el.appendChild(topo);
   el.appendChild(blocoHoras(l,k));
+});
+/* ---------- quadro da seção Pessoal (tela inicial) ---------- */
+dash.draw('m-repo',el=>{
+  if(!PA.M){el.textContent='—';return}
+  if(ST.estado==='idle')PA.rep.carregar();
+  if(ST.estado!=='pronto'){el.textContent='—';return}
+  const k=PA.rep.calcular();
+  el.textContent=k?String(k.linhas.filter(l=>l.st==='repor').length):'—';
 });
 const selP=document.getElementById('sel-mil');if(selP)selP.addEventListener('change',()=>escolheuMil(selP.value));
 const selH=document.getElementById('sel-mil-home');if(selH)selH.addEventListener('change',()=>escolheuMil(selH.value));

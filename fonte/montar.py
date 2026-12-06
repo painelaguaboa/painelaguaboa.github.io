@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.5.9 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.6.0 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.5.9 (06/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.5.9-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.6.0 (06/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.6.0-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -37,7 +37,7 @@ opd = open(os.path.join(D, 'dados', 'opdiarias_2026-11.json'), encoding='utf-8')
 cfg = open(os.path.join(D, 'parts', 'config_head.js'), encoding='utf-8').read()
 # v4.4.5: regra do Matheus (27/11) — planilhas são a única fonte; nenhum dado de teste embutido (PA_OPD_TESTE e PA_REDS_CONF_TESTE removidos)
 rep("<base target=\"_top\">", "<script>\n" + cfg + "\nwindow.PA_GEO=" + geo + ";\n</script>\n<base target=\"_top\">")
-css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v459.css'), encoding='utf-8').read()
+css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v459.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v460.css'), encoding='utf-8').read()
 rep("\n</style>\n</head>", "\n" + css + "\n</style>\n</head>")
 
 # ---------- tela inicial reorganizada ----------
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.5.9</strong> — 06/12/2026 (horário de Brasília). Melhoria de uso (análise de UX M3, 26/11): no cabeçalho preto, o texto do cáqui passa à tonalidade oficial de 40% (#d1c9b5), com contraste AA; textos de apoio têm no mínimo 13 px. Números e regras de cálculo não mudam. A Palio 25651 continua fora dos cards de viaturas.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.6.0</strong> — 06/12/2026 (horário de Brasília). Carga horária redesenhada: escolha do militar e do mês no topo (abre sempre no mês anterior), horas cumpridas contra horas devidas, saldo e barra de progresso. Curso (legenda da escala) conta como serviço cumprido, 40 h por semana; férias, licença, dispensa e afastamentos equivalentes são abatidos das horas devidas, na proporção dos dias. Os demais quadros continuam iguais.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -310,7 +310,7 @@ addon += '\n' + open(os.path.join(D, 'parts', 'addon_v440.js'), encoding='utf-8'
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v442.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v443.js'), encoding='utf-8').read()
 addon += '\n' + open(os.path.join(D, 'parts', 'addon_v452.js'), encoding='utf-8').read()
-addon += '\n' + open(os.path.join(D, 'parts', 'addon_v453.js'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.js'), encoding='utf-8').read()
+addon += '\n' + open(os.path.join(D, 'parts', 'addon_v453.js'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.js'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v460.js'), encoding='utf-8').read()
 rep("p.textContent='Totais do mapa carga, sem numeração, patrimônio ou carga nominal. Quantidades individuais por militar não são exibidas neste painel, que é de acesso público.';", "p.textContent='Totais do mapa carga. A relação do material e o card Informações de Militares mostram a carga nominal (arma, colete e munição), com patrimônio e número de série. O número da CNH, o CPF, o telefone e o endereço não são exibidos.';")
 rep("<script>\n/* Inicialização (v4.3.1", "<script>\n" + addon + "\n</script>\n<script>\n/* Inicialização (v4.3.1")
 # ---------- v4.4.3 (26/11/2026): correções N1–N7, DSP como serviço, REDS conferido ----------
@@ -497,8 +497,8 @@ rep("  <div class='card mt' id='resumo-militar'>",
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v459t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v459t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v460t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v460t_dados_/")
 
 OUT = D
 
@@ -565,16 +565,77 @@ rep("ids=[...new Set([...abast.map(a=>a.prefixo),...turnos.map(t=>t.viatura).fil
 rep("(c.itens||[]).forEach(raw=>{",
     "(c.itens||[]).filter(raw=>!PA.vtrFora((raw&&(raw.prefixo||raw.nome||raw.viatura))||'')).forEach(raw=>{")
 
+
+# ---------- v4.6.0 (06/12/2026): carga horária — curso conta como serviço cumprido (40 h por semana) e afastamentos abatidos pela LEGENDA ----------
+# curso e afastamento vêm da legenda da escala (planilha); nenhum militar é citado aqui. Ver parts/config_head.js (paEhCurso, paEhAfast, paCapCurso).
+rep("const hh=H[c]||0;const reg=T.get(k+'|'+r.dia)||[];",
+    "const curso=window.paEhCurso(c);const hh=curso?(+window.PA_CURSO_H_DIA>0?+window.PA_CURSO_H_DIA:8):(H[c]||0);const reg=T.get(k+'|'+r.dia)||[];")
+rep("else if(hh){sit=reg.length?'Cumprido':(passou(r.dia,c)?'Sem registro':'Previsto')}",
+    "else if(hh&&curso&&!reg.length){sit=passou(r.dia,c)?'Curso':'Previsto'}else if(hh){sit=reg.length?'Cumprido':(passou(r.dia,c)?'Sem registro':'Previsto')}")
+rep("else if(c==='DP'){sit='Dispensa'}else{sit='Folga'}",
+    "else if(c==='DP'){sit='Dispensa'}else if(window.paEhAfast(c)){sit='Afastado'}else{sit='Folga'}")
+rep("const PT=(c==='CPR')?0:(window.PA_PRE_TURNO||0.5);", "const PT=(c==='CPR'||curso)?0:(window.PA_PRE_TURNO||0.5);")
+rep("horas_reais:reg.length?Math.round((hr+cred+cm/60)*100)/100:null}})(),registro:",
+    "horas_reais:reg.length?Math.round((hr+cred+cm/60)*100)/100:(sit==='Curso'?hh:null)}})(),registro:")
+rep("return escala.filter(r=>r.dia<=PA.M.dias).map(r=>{const k=KEY(r.militar);",
+    "return window.paCapCurso(escala.filter(r=>r.dia<=PA.M.dias).map(r=>{const k=KEY(r.militar);")
+rep("situacao:sit,corte}});\n}});",
+    "situacao:sit,afast_tipo:(sit==='Férias'||sit==='Licença'||sit==='Dispensa'||sit==='Afastado')?window.paTipoAfast(c):'',corte}}));\n}});")
+# resumo por militar
+rep("const hr=d3.sum(cumpr,x=>x.horas_reais)+hf;const diasCprFe=new Set(feL.filter(f=>f.dia!=null).map(f=>+f.dia));const cprCoberto=x=>String(x.codigo||'').toUpperCase()==='CPR'&&diasCprFe.has(+x.dia);",
+    "const diasCprFe=new Set(feL.filter(f=>f.dia!=null).map(f=>+f.dia));const cprCoberto=x=>window.paEhCurso(x.codigo)&&diasCprFe.has(+x.dia);const hc=d3.sum(a.filter(x=>x.situacao==='Curso'&&x.horas_escala>0&&!cprCoberto(x)),x=>x.horas_escala);const hr=d3.sum(cumpr,x=>x.horas_reais)+hf+hc;")
+rep("x.situacao==='Férias'||x.situacao==='Licença'||x.situacao==='Dispensa').length;const lim=",
+    "x.situacao==='Férias'||x.situacao==='Licença'||x.situacao==='Dispensa'||x.situacao==='Afastado').length;const lim=")
+rep("dias_afastado:af,limite:lim,",
+    "dias_afastado:af,dias_ferias:a.filter(x=>x.situacao==='Férias').length,dias_licenca:a.filter(x=>x.situacao==='Licença').length,dias_dispensa:a.filter(x=>x.situacao==='Dispensa').length,dias_outros_afast:a.filter(x=>x.situacao==='Afastado').length,dias_curso:a.filter(x=>x.situacao==='Curso'||(x.situacao==='Previsto'&&window.paEhCurso(x.codigo))).length,horas_curso:Math.round(hc*10)/10,dias_mes:dm,limite:lim,")
+# previsão da escala (mês seguinte) e card Escala: mesma regra de curso e afastamento
+rep("if(k==='Férias'||k==='L')return {k,h:0,cat:'afast'};", "if(k==='Férias'||k==='L'||window.paEhAfast(k))return {k,h:0,cat:'afast'};")
+rep("if(k==='CPR')return {k,h:8,cat:'outro'};", "if(window.paEhCurso(k))return {k,h:(+window.PA_CURSO_H_DIA>0?+window.PA_CURSO_H_DIA:8),cat:'outro'};")
+# nota do curso na Situação individual
+rep("PA.fmtN(h,1)+' h lançadas em escala extraordinária (situação excepcional).'", "PA.fmtN(h,1)+' h contadas como serviço cumprido (curso: 40 h por semana).'")
+# cores do mapa da escala
+rep("'Reposição':'color-mix(in srgb, var(--cds-chart-reference) 30%, transparent)',", "'Reposição':'color-mix(in srgb, var(--cds-chart-reference) 30%, transparent)','Curso':'color-mix(in srgb, #a08f63 55%, transparent)','Afastado':'color-mix(in srgb, var(--color-warn) 40%, transparent)','Dispensa':'color-mix(in srgb, var(--color-warn) 40%, transparent)',")
+
+
+# ---------- v4.6.0: tela Carga horária redesenhada ----------
+rep("  <button class='tab' role='tab' data-grupo='carga' data-tab='carga' aria-selected='false'>Horas do mês</button>",
+    "  <button class='tab' role='tab' data-grupo='carga' data-tab='carga' aria-selected='false'>Carga horária</button>")
+rep("""<section id='carga' data-pane='carga' hidden>
+  <div class='card' id='repo-folga'>""",
+"""<section id='carga' data-pane='carga' hidden>
+  <div class='card' id='carga-simples-card'>
+    <h2>Carga horária</h2>
+    <p class='sub'>Escolha o militar e o mês. O painel abre sempre no mês anterior, que já está fechado. As horas devidas já descontam férias, licença e dispensa; o curso conta como serviço cumprido.</p>
+    <div class='carga-simples' id='carga-simples' data-draw='carga-simples'></div>
+  </div>
+  <div class='card mt' id='repo-folga'>""")
+rep("  <div class='card mt' id='projecao'>",
+"""  <details class='carga-tecnica' id='carga-tecnica'>
+  <summary>Detalhes técnicos: gráfico de horas previstas e resumo por militar (tabela)</summary>
+  <div class='card mt' id='projecao'>""")
+rep("""      <tbody data-draw='t-resumo'></tbody>
+    </table></div>
+  </div>
+</section>""", """      <tbody data-draw='t-resumo'></tbody>
+    </table></div>
+  </div>
+  </details>
+</section>""")
+rep("<div class='repo-pessoal' data-draw='repo-pessoal'></div>\n    <div class='meu' data-draw='meu'></div>",
+    "<div class='carga-pessoal' data-draw='carga-pessoal'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>\n    <div class='meu' data-draw='meu'></div>")
+rep("<span style='--sw:color-mix(in srgb, var(--color-warn) 40%, transparent)'>Férias / licença</span>",
+    "<span style='--sw:color-mix(in srgb, var(--color-warn) 40%, transparent)'>Férias / licença / dispensa</span>\n      <span style='--sw:color-mix(in srgb, #a08f63 55%, transparent)'>Curso (conta como cumprido)</span>")
+
 if os.environ.get('OFICIAL') == '1':
-    # ---------- build OFICIAL v4.5.9 (sem marcas de teste, sem dados estáticos) ----------
+    # ---------- build OFICIAL v4.6.0 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.5.9 (06/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.5.9-teste", "Painel v4.5.9")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.6.0 (06/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.6.0-teste", "Painel v4.6.0")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v459t_dados_", "pa_v459_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.5.9")
+    s = s.replace("pa_v460t_dados_", "pa_v460_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.6.0")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')
