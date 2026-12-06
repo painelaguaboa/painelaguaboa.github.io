@@ -21,6 +21,7 @@ Criada em 27/11/2026 (horário de Brasília), a pedido do Matheus: "Esse dashboa
 | Visitas (v4.4.6) | aba CRIMES E VISITAS (servidor) × tela Visitas do site: 1 linha por código indicado (A20028, A20001, A20002/U33004) e situação igual à coluna STATUS DA VISITA |
 | Escala (v4.5.1) | militares da grade da escala (servidor × site); nenhuma linha de efetivo, total ou legenda tratada como militar |
 | Reposição de folga (v4.5.2) | saldo do mês anterior: card × página independente `?mes=` e aritmética (horas − limite); projeção, trimestre e previsão de fim do mês; regra da situação; reposição ≤ saldo (160 h/mês e 480 h/trimestre); datas contra a matriz da escala do servidor (turno previsto, antecedência, efetivo mínimo); link do WhatsApp (`https://wa.me/<número>?text=`) e aba pessoal |
+| Carga horária (v4.6.0) | `ferramentas/conferir_carga_v460.py`: grade e LEGENDA da escala lidas **direto da planilha** (aba ÁGUA BOA; CSV `escala_AAAA-MM.csv` gravado com o conector Sheets) × resumo do painel de cada mês: dias abatidos (férias, licença, dispensa, afastamentos pela descrição da legenda), horas devidas (160 h × (dias − abatidos) ÷ dias), dias e horas de curso (8 h por dia, até 40 h por semana), saldo; telas Carga horária (390 e 1024 px): padrão no mês anterior, botões de mês, seletor, lista com barra e saldo, sem rolagem horizontal, sem “EFETIVO No Dia”, sem erro de JavaScript |
 | Site | sem erro de JavaScript, sem cópia de dados embutida, total de REDS, REDS de Água Boa, faixa REDS visível com a data certa |
 
 ## Rotina diária (8h45, depois da R1)
@@ -57,3 +58,10 @@ Desde 01/12/2026: se a planilha REDS do mês atual ainda não existir (servidor 
 
 ## Leitura das planilhas na virada de mês (02/12/2026)
 Ler as planilhas com a conta que é dona do arquivo (a planilha REDS de dezembro está na conta ab.destacamento, conector default). Uma exportação só com cabeçalho, de planilha que já tem registros, passa a conferência sem que o painel esteja lendo os dados. Ver `Rotinas/VIRADA_DE_MES.md`.
+
+## Carga horária (v4.6.0, 06/12/2026)
+Rodar depois da conferência geral, contra o teste e depois contra o oficial:
+```
+python3 ferramentas/conferir_carga_v460.py --planilhas /workspace/painel/carga-v460/planilhas --site https://painelaguaboa.github.io/
+```
+Antes, gravar em `planilhas/escala_AAAA-MM.csv` o conteúdo CSV da aba ÁGUA BOA (A1:AH40) das planilhas “ESCALA DE <MÊS>” do mês anterior e do mês atual, lidas com o conector Google Sheets. Saída 0 = OK 100%.
