@@ -65,3 +65,7 @@ Rodar depois da conferência geral, contra o teste e depois contra o oficial:
 python3 ferramentas/conferir_carga_v460.py --planilhas /workspace/painel/carga-v460/planilhas --site https://painelaguaboa.github.io/
 ```
 Antes, gravar em `planilhas/escala_AAAA-MM.csv` o conteúdo CSV da aba ÁGUA BOA (A1:AH40) das planilhas “ESCALA DE <MÊS>” do mês anterior e do mês atual, lidas com o conector Google Sheets. Saída 0 = OK 100%.
+
+## Leitura do CONTROLE de turno e IDs de dezembro (07/12/2026)
+- Planilha REDS de dezembro: `1Nlv1MvS-6vZ1DR45wATa51oDFxDINLZpS0ocLNa_sJw`; controle de operações (aba DEZEMBRO): `1Ldrl-4hZpvotYZ103Lpi_yU2eej4rwKDSbnGDKp19V8`; escala de dezembro `1Y3h5ZT9IKqQaH3zESKAgpDp9UyP7Pzz-aR8F8UKFXkc`; escala de novembro `1UzOJMB8cggpEZwD7XQeFE5_qCz6Mx8_seRJUPEXo6AI` (aba ÁGUA BOA, A1:AH40).
+- O CONTROLE de turno (`1SnbiJBhEqxigi0lKhafnQ3Oc4dU3Bz00UfvnhnM-JYM`, aba CONTROLE) tem ~1270 linhas e a leitura inteira sai truncada pelo conector. Os lançamentos novos ficam no fim da tabela: ler `A1195:S1271` (ajustar o início) e comparar linha a linha com `t_main` (colunas H a O), `t_esc` (B e C) e `t_hor` (S) do servidor; o índice do servidor é o número da linha da planilha menos 1.
