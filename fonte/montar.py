@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a versão de teste ou a oficial v4.6.0 a partir do fonte v4.3.4 + parts."""
+"""Monta a versão de teste ou a oficial v4.6.1 a partir do fonte v4.3.4 + parts."""
 import json, re, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import patch_regras
@@ -24,8 +24,8 @@ def between(a, b):
     i = s.index(a); j = s.index(b, i) + len(b); return i, j
 
 # ---------- cabeçalho, versão, config única do Y15099, dados de teste ----------
-rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.6.0 (06/12/2026)</title>")
-rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.6.0-teste</span>")
+rep("<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>", "<title>Painel Água Boa — versão de teste v4.6.1 (07/12/2026)</title>")
+rep("<span style='margin:0 8px'>Painel v4.3.4</span>", "<span style='margin:0 8px'>Painel v4.6.1-teste</span>")
 # v4.3.5-teste (18/11): pedido do Matheus – remover os cards de visitas tranquilizadoras da Carga horária e do Cartão programa
 import re as _re
 for _id in ('vis-escala','vis-cartao'):
@@ -37,7 +37,7 @@ opd = open(os.path.join(D, 'dados', 'opdiarias_2026-11.json'), encoding='utf-8')
 cfg = open(os.path.join(D, 'parts', 'config_head.js'), encoding='utf-8').read()
 # v4.4.5: regra do Matheus (27/11) — planilhas são a única fonte; nenhum dado de teste embutido (PA_OPD_TESTE e PA_REDS_CONF_TESTE removidos)
 rep("<base target=\"_top\">", "<script>\n" + cfg + "\nwindow.PA_GEO=" + geo + ";\n</script>\n<base target=\"_top\">")
-css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v459.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v460.css'), encoding='utf-8').read()
+css = open(os.path.join(D, 'parts', 'addon.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v452.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v453.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v458.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v459.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v460.css'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'parts', 'addon_v461.css'), encoding='utf-8').read()
 rep("\n</style>\n</head>", "\n" + css + "\n</style>\n</head>")
 
 # ---------- tela inicial reorganizada ----------
@@ -66,7 +66,7 @@ def secao(tit, cards):
     return "<section class='home-sec'>" + NL + "<h2>" + tit + "</h2>" + NL + "<div class='menu home-menu'>" + NL + "".join(cards) + "</div>" + NL + "</section>" + NL
 novo_inicio = (
 "<div id='inicio' class='home-padrao'>" + NL +
-"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.6.0</strong> — 06/12/2026 (horário de Brasília). Carga horária redesenhada: escolha do militar e do mês no topo (abre sempre no mês anterior), horas cumpridas contra horas devidas, saldo e barra de progresso. Curso (legenda da escala) conta como serviço cumprido, 40 h por semana; férias, licença, dispensa e afastamentos equivalentes são abatidos das horas devidas, na proporção dos dias. Os demais quadros continuam iguais.</p>" + NL + "</div>" + NL +
+"<div class='banner-teste' role='status'>" + NL + "<p><strong>Versão de teste v4.6.1</strong> — 07/12/2026 (horário de Brasília). Botões e links do rodapé com alvo de toque de 44 px (melhoria de uso M4). Carga horária (v4.6.0): escolha do militar e do mês no topo (abre sempre no mês anterior), horas cumpridas contra horas devidas, saldo e barra de progresso. Curso (legenda da escala) conta como serviço cumprido, 40 h por semana; férias, licença, dispensa e afastamentos equivalentes são abatidos das horas devidas, na proporção dos dias. Os demais quadros continuam iguais.</p>" + NL + "</div>" + NL +
 "<div id='menu'>" + NL +
 secao('Operacional', [
     card('operacoes','i-alvo','Operações','Lançadas no mês','m-ops'),
@@ -497,8 +497,8 @@ rep("  <div class='card mt' id='resumo-militar'>",
   </div>
   <div class='card mt' id='resumo-militar'>""")
 rep("<div class='meu' data-draw='meu'></div>", "<div class='meu' data-draw='meu'></div>\n    <div class='repo-pessoal' data-draw='repo-pessoal'></div>")
-rep("const CK='pa_v434_dados_'", "const CK='pa_v460t_dados_'")
-s = s.replace("/^pa_v434_dados_/", "/^pa_v460t_dados_/")
+rep("const CK='pa_v434_dados_'", "const CK='pa_v461t_dados_'")
+s = s.replace("/^pa_v434_dados_/", "/^pa_v461t_dados_/")
 
 OUT = D
 
@@ -627,15 +627,15 @@ rep("<span style='--sw:color-mix(in srgb, var(--color-warn) 40%, transparent)'>F
     "<span style='--sw:color-mix(in srgb, var(--color-warn) 40%, transparent)'>Férias / licença / dispensa</span>\n      <span style='--sw:color-mix(in srgb, #a08f63 55%, transparent)'>Curso (conta como cumprido)</span>")
 
 if os.environ.get('OFICIAL') == '1':
-    # ---------- build OFICIAL v4.6.0 (sem marcas de teste, sem dados estáticos) ----------
+    # ---------- build OFICIAL v4.6.1 (sem marcas de teste, sem dados estáticos) ----------
     import re as _r
     OUT = os.path.join(D, 'oficial'); os.makedirs(OUT, exist_ok=True)
-    s = s.replace("<title>Painel Água Boa — versão de teste v4.6.0 (06/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
-    s = s.replace("Painel v4.6.0-teste", "Painel v4.6.0")
+    s = s.replace("<title>Painel Água Boa — versão de teste v4.6.1 (07/12/2026)</title>", "<title>Painel de Controle — Destacamento de Água Boa — PMMG</title>")
+    s = s.replace("Painel v4.6.1-teste", "Painel v4.6.1")
     s, k1 = _r.subn(r"<div class='banner-teste' role='status'>.*?</div>\n", "", s, count=1, flags=_r.S)
     k2 = 1  # v4.4.5: não há mais dado de teste embutido para remover
-    s = s.replace("pa_v460t_dados_", "pa_v460_dados_")
-    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.6.0")
+    s = s.replace("pa_v461t_dados_", "pa_v461_dados_")
+    s = s.replace("CONFIGURAÇÃO ÚNICA DA VERSÃO DE TESTE v4.3.5", "CONFIGURAÇÃO ÚNICA v4.6.1")
     assert k1 == 1 and k2 == 1, (k1, k2)
 # v4.4.5: caminhos mortos de dado embutido viram 'undefined' (nenhuma variável de teste existe mais)
 s = s.replace('window.PA_OPD_TESTE', 'undefined').replace('window.PA_REDS_CONF_TESTE', 'undefined')

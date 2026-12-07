@@ -1,4 +1,10 @@
-# Fonte editável do Painel Destacamento Água Boa (v4.6.0 oficial)
+# Fonte editável do Painel Destacamento Água Boa (v4.6.1 oficial)
+
+## v4.6.1 (07/12/2026, rotina diária das 9h)
+Conferência do dia: planilha REDS de dezembro (CONFERÊNCIA, REGISTROS, CARTÃO PROGRAMA, METAS), controle de operações (aba DEZEMBRO), escala de dezembro e de novembro (aba ÁGUA BOA) e CONTROLE de turno (últimas 77 linhas, 22/11 a 07/12, linha a linha) contra o servidor (`?api=dados&atualizar=1`, `_v` 4.39) e o site oficial. `conferir_painel.py`: 93 verificações, 92 OK e 1 divergência esperada (REDS conferido até 05/12; a extração do REDS de 06/12 ainda não tinha rodado). `conferir_carga_v460.py`: 159/159 OK, já com as mudanças da escala de dezembro feitas na planilha desde 06/12 (Vasconcelos, Fontes e Olimar). Nenhum número errado; nada corrigido nos dados.
+- **Melhoria de uso (análise de UX M4, 26/11): alvos de toque de no mínimo 44 px.** No celular (390 px) o link “N itens em Divergências para conferir” tinha 18 px de altura, o botão Atualizar do rodapé 36 px, o Atualizar da barra de status 42 px e “Fonte dos dados” 22 px. Agora todos têm 44 px ou mais; o link de divergências virou um botão discreto (borda cáqui, 46 px). Só front-end (`parts/addon_v461.css`); números, regras de cálculo, a Carga horária da v4.6.0 e o servidor não mudam. Cache `pa_v461_` (teste `pa_v461t_`).
+- Da lista de UX já foram feitos A4, M2, A3, M3 e M4. Restam A1 (decisão do Matheus), A2 (conflita em parte com a faixa do REDS), M1, M5, M6, B1 a B4.
+- Teste: `ferramentas/teste_pw_v461.py` (Playwright, 390 px e 1280 px): sem erro de JavaScript, contraste e fontes da v4.5.9 mantidos, alvos de 44 px, aba Carga horária abre sem rolagem horizontal.
 
 ## v4.6.0 (06/12/2026, noite): Carga horária redesenhada, curso e afastamentos
 Pedido do Matheus (06/12/2026, 18h18): “Apresente melhores visuais e de navegação. Os militares estão tendo dificuldade de navegar na parte de carga horária. Sempre pegue referência o mês anterior. O Macedo fez o curso de patrulha rural e foi considerado que ele cumpriu 40 horas semanais e você desconsiderou. Não esqueça de abater os dias que o militar está licenciado.”
