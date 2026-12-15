@@ -391,8 +391,30 @@ def main():
             if not r.get('VIOLÊNCIA DOMÉSTICA (S/N)'): r['VIOLÊNCIA DOMÉSTICA (S/N)'] = vdp.get(r['Nº REDS'], '')
         devidas = sorted(r['Nº REDS'] for r in reg if norm(r.get('MUNICÍPIO')) == 'AGUA BOA' and gera(r))
         cr = tab(raw.get('reds_crimes') or [])
-        indic = sorted(r.get('Nº REDS') for r in cr if norm(r.get('MUNICÍPIO')) == 'AGUA BOA' and 'A20001' in str(r.get('VISITA INDICADA (CÓDIGO)', '')).upper())
-        R.ok('Visita A20001 (regra 27/11)', 'REDS com visita A20001 devida: dimensão x aba CRIMES E VISITAS (indicação)', json.dumps(devidas), json.dumps(indic))
+        # 15/12/2026: a visita indicada segue a natureza. Violência doméstica gera A20002 (ex.: REDS 2026-057810403-001,
+        # 12/12, ameaça com violência doméstica); furto gera A20028. A conferência aceita o código próprio da natureza,
+        # além do A20001, e continua exigindo que todo REDS com visita devida tenha a visita indicada na aba CRIMES E VISITAS.
+        reg_por_num = {r['Nº REDS']: r for r in reg}
+        def e_vd(r):
+            return (norm(r.get('VIOLÊNCIA DOMÉSTICA (S/N)')) == 'S' or norm(r.get('CÓDIGO')) == 'U33004'
+                    or norm(r.get('CATEGORIA')) == norm('violência doméstica/Maria da Penha') or 'VIOLENCIA DOMESTICA' in norm(r.get('NATUREZA')))
+        def e_furto(r):
+            return norm(r.get('CÓDIGO')) == 'C01155' or norm(r.get('NATUREZA')).startswith('FURTO')
+        def codigos_aceitos(num):
+            r = reg_por_num.get(num, {})
+            acc = {'A20001'}
+            if e_vd(r): acc.add('A20002')
+            if e_furto(r): acc.add('A20028')
+            return acc
+        indic_cod = {}
+        for r in cr:
+            if norm(r.get('MUNICÍPIO')) != 'AGUA BOA': continue
+            cs = {('A20002' if x == 'U33004' else x) for x in re.findall(r'A20028|A20001|A20002|U33004', str(r.get('VISITA INDICADA (CÓDIGO)', '')).upper())}
+            if cs: indic_cod.setdefault(r.get('Nº REDS'), set()).update(cs)
+        indic = sorted(n for n in devidas if indic_cod.get(n, set()) & codigos_aceitos(n))
+        faltam = sorted(n for n in devidas if n not in indic)
+        sobram = sorted(n for n, cs in indic_cod.items() if 'A20001' in cs and n not in devidas)
+        R.ok('Visita A20001 (regra 27/11)', 'REDS com visita devida (A20001; A20002 se violência doméstica; A20028 se furto): dimensão x aba CRIMES E VISITAS (indicação)', json.dumps(devidas), json.dumps(sorted(set(indic) | set(sobram))), ('sem indicação: %s; ' % json.dumps(faltam) if faltam else '') + ('A20001 indicado sem visita devida: %s' % json.dumps(sobram) if sobram else ''))
         a20001 = sorted(r['Nº REDS'] for r in reg if norm(r.get('MUNICÍPIO')) == 'AGUA BOA' and norm(r.get('CÓDIGO')) == 'A20001')
         if P['METAS'] is not None:
             # A aba METAS guarda várias linhas da sigla CV (histórica, operacional 27/11 e oficial P3/VTCV),

@@ -69,3 +69,11 @@ Antes, gravar em `planilhas/escala_AAAA-MM.csv` o conteúdo CSV da aba ÁGUA BOA
 ## Leitura do CONTROLE de turno e IDs de dezembro (07/12/2026)
 - Planilha REDS de dezembro: `1Nlv1MvS-6vZ1DR45wATa51oDFxDINLZpS0ocLNa_sJw`; controle de operações (aba DEZEMBRO): `1Ldrl-4hZpvotYZ103Lpi_yU2eej4rwKDSbnGDKp19V8`; escala de dezembro `1Y3h5ZT9IKqQaH3zESKAgpDp9UyP7Pzz-aR8F8UKFXkc`; escala de novembro `1UzOJMB8cggpEZwD7XQeFE5_qCz6Mx8_seRJUPEXo6AI` (aba ÁGUA BOA, A1:AH40).
 - O CONTROLE de turno (`1SnbiJBhEqxigi0lKhafnQ3Oc4dU3Bz00UfvnhnM-JYM`, aba CONTROLE) tem ~1270 linhas e a leitura inteira sai truncada pelo conector. Os lançamentos novos ficam no fim da tabela: ler `A1195:S1271` (ajustar o início) e comparar linha a linha com `t_main` (colunas H a O), `t_esc` (B e C) e `t_hor` (S) do servidor; o índice do servidor é o número da linha da planilha menos 1.
+
+## Visita devida conforme a natureza (15/12/2026)
+- A checagem "REDS com visita A20001 devida: dimensão x aba CRIMES E VISITAS (indicação)" passou a aceitar o código de visita próprio da natureza: **A20002** quando o REDS é de violência doméstica (coluna VIOLÊNCIA DOMÉSTICA (S/N) = S, código U33004, CATEGORIA "violência doméstica/Maria da Penha" ou natureza com violência doméstica) e **A20028** quando é furto (C01155). O A20001 continua aceito.
+- Motivo: o REDS 2026-057810403-001 (12/12/2026, ameaça com violência doméstica, Fazenda Curumim) tem A20002 indicado na aba CRIMES E VISITAS, e a conferência procurava A20001, gerando divergência falsa.
+- A checagem continua acusando REDS com visita devida e sem nenhuma visita indicada, e A20001 indicado para REDS sem visita devida.
+- A META da linha "regra de 27/11" continua comparada com o total de visitas devidas (3 em 15/12/2026).
+- Resultado em 15/12/2026: 124 verificações, OK 100%. Teste negativo (indicação do 057810403 apagada numa cópia da leitura do servidor): a divergência volta a ser apontada.
+- Backup da versão anterior: `conferir_painel.py.bak_1512` (Fonte/ferramentas).
