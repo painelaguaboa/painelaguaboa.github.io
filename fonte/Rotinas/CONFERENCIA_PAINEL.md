@@ -77,3 +77,11 @@ Antes, gravar em `planilhas/escala_AAAA-MM.csv` o conteúdo CSV da aba ÁGUA BOA
 - A META da linha "regra de 27/11" continua comparada com o total de visitas devidas (3 em 15/12/2026).
 - Resultado em 15/12/2026: 124 verificações, OK 100%. Teste negativo (indicação do 057810403 apagada numa cópia da leitura do servidor): a divergência volta a ser apontada.
 - Backup da versão anterior: `conferir_painel.py.bak_1512` (Fonte/ferramentas).
+
+## DATA DE REFERÊNCIA em número de série na aba METAS (17/12/2026)
+- A função `dbr()` passou a ler datas gravadas como **número de série do Sheets** (dias desde 30/12/1899; ex.: 46372 = 16/12/2026), além do formato dd/mm/aaaa.
+- Motivo: nas linhas 124 a 133 da aba METAS (referência 15/12 e 16/12/2026), a DATA DE REFERÊNCIA está gravada como número de série. A conferência não lia esse formato e escolhia a linha "regra de 27/11" de 14/12 (META 3), gerando a divergência falsa "META = visitas devidas: esperado 4, obtido 3" em 16/12 e 17/12. Com a correção, lê a linha de 16/12 (META 4 = 4 visitas devidas).
+- A escolha continua pelo nome do indicador e pela DATA DE REFERÊNCIA mais recente, nunca pela posição da linha.
+- Resultado em 17/12/2026: 135 verificações, 1 divergência, que não é do painel (R2 pendente em 15/12: as linhas de 15/12 da aba CARTÃO PROGRAMA x REDS não têm OPERAÇÃO PREVISTA). Teste negativo (META da linha de 16/12 trocada para 3 numa cópia da exportação): a divergência volta a ser apontada.
+- Backup da versão anterior: `conferir_painel.py.bak_1712` (Fonte/ferramentas).
+- Carga horária: usar a versão de 12/12/2026 do `conferir_carga_v460.py` (botões de mês de nov/2026 até o mês corrente). A cópia antiga acusa "três opções de mês" (157/159).

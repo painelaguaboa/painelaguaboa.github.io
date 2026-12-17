@@ -25,7 +25,13 @@ BRT = datetime.timezone(datetime.timedelta(hours=-3))
 def norm(s): return unicodedata.normalize('NFD', str(s or '')).encode('ascii', 'ignore').decode().upper().strip()
 def dbr(s):
     m = re.match(r'^\s*(\d{1,2})/(\d{1,2})/(\d{4})', str(s or ''))
-    return f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}' if m else ''
+    if m: return f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}'
+    # 17/12/2026: a DATA DE REFERÊNCIA de algumas linhas da aba METAS vem como número de série do Sheets
+    # (dias desde 30/12/1899, ex.: 46372 = 16/12/2026). Sem isto, a conferência escolhia uma linha antiga.
+    t = str(s or '').strip()
+    if re.fullmatch(r'\d{5}', t) and 40000 <= int(t) <= 60000:
+        return (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(t))).isoformat()
+    return ''
 def tab(rows):
     if not rows: return []
     h = [str(x).strip() for x in rows[0]]
