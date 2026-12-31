@@ -85,3 +85,9 @@ Antes, gravar em `planilhas/escala_AAAA-MM.csv` o conteúdo CSV da aba ÁGUA BOA
 - Resultado em 17/12/2026: 135 verificações, 1 divergência, que não é do painel (R2 pendente em 15/12: as linhas de 15/12 da aba CARTÃO PROGRAMA x REDS não têm OPERAÇÃO PREVISTA). Teste negativo (META da linha de 16/12 trocada para 3 numa cópia da exportação): a divergência volta a ser apontada.
 - Backup da versão anterior: `conferir_painel.py.bak_1712` (Fonte/ferramentas).
 - Carga horária: usar a versão de 12/12/2026 do `conferir_carga_v460.py` (botões de mês de nov/2026 até o mês corrente). A cópia antiga acusa "três opções de mês" (157/159).
+
+## Visita já registrada "Não" na conferência de visitas (31/12/2026)
+- A checagem "Visitas (servidor x site)" passou a seguir a regra da v4.7.12 do site: "visita já registrada" igual a "Não" ou vazia conta como não feita, e status com "Pendente" conta como pendente mesmo sem o código da visita no texto.
+- Motivo: desde 29/12/2026 a conferência acusava três visitas A20001 pendentes (2026-058550983-001, 2026-058811095-001 e 2026-059436545-001, com "visita já registrada" = "Não" e status "Pendente") como divergentes, porque qualquer texto preenchido, inclusive "Não", contava como visita feita. O site estava certo; o erro era do script.
+- Resultado em 31/12/2026: a divergência de visitas deixou de aparecer (191 verificações, 1 divergência, que é a R2 pendente de 15/12, da planilha de origem). As visitas com "Sim" e REDS da visita continuam contadas como realizadas. Teste com casos sintéticos: "Não", "nao" e vazio = não feita; "Sim (...)" = feita; status "Pendente" = pendente mesmo com "Sim".
+- Backup da versão anterior: `conferir_painel.py.bak_3112` (Fonte/ferramentas).

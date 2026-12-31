@@ -515,11 +515,14 @@ def main():
                 vis = norm(col(c, 'VISITA INDICADA (COD'))
                 cods = sorted({('A20002' if x == 'U33004' else x) for x in re.findall(r'A20028|A20001|A20002|U33004', vis)})
                 st = col(c, 'STATUS DA VISITA'); vr = str(col(c, 'VISITA JA REGISTRADA', 'VISITA JÁ REGISTRADA') or '').strip()
+                # 31/12/2026: mesma regra da v4.7.12 do site. "visita já registrada" igual a "Não" ou vazia conta como não feita;
+                # status com "Pendente" conta como pendente, mesmo sem o código da visita no texto.
+                nao_reg = (not vr) or bool(re.match(r'n[aã]o\b', vr, re.I))
                 for cod in cods:
-                    if re.search(cod + r'[^;|]*registrad', st, re.I): f = True
-                    elif re.search(cod + r'[^;|]*PENDENTE', st, re.I): f = False
-                    elif len(cods) == 1: f = bool(vr)
-                    else: f = cod in vr
+                    if re.search(r'pendente', st, re.I): f = False
+                    elif re.search(cod + r'[^;|]*registrad', st, re.I): f = True
+                    elif len(cods) == 1: f = not nao_reg
+                    else: f = (not nao_reg) and cod in vr
                     esp[(c.get('Nº REDS', ''), cod)] = f
             obt = {(v['reds'], 'A20002' if 'A20002' in str(v['codigo']) else str(v['codigo'])): v['feita'] for v in S.get('vis') or []}
             R.ok('Visitas (servidor x site)', 'linhas de visita (1 por código indicado)', len(esp), len(obt))
